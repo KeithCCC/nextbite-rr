@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Nextbite",
+    "slug": "nextbite-rr",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "updates": {
+      "fallbackToCacheTimeout": 0
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.nextbite.rr"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "25b12af5-9b64-4ebc-8351-44a9b0ed87a8"
+      }
+    }
+  }
+}
