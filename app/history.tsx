@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, FlatList, StyleSheet, Button } from 'react-native';
 import { useNBStore } from '../store/store';
+import MilestoneTimeline from './components/MilestoneTimeline';
 
 export default function HistoryScreen() {
   const { history, lang, setLang } = useNBStore();
@@ -13,7 +14,7 @@ export default function HistoryScreen() {
       </View>
       <FlatList
         data={history}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => `${item.startAt}-${item.endAt ?? 'running'}`}
         renderItem={({ item }: { item: any }) => (
           <View style={styles.card}>
             <Text>
@@ -22,6 +23,9 @@ export default function HistoryScreen() {
             <Text>
               {item.success ? '○' : '×'} | {item.durationMin ?? '-'} min
             </Text>
+
+            <Text style={{ marginTop: 8, fontWeight: '700' }}>Timeline Result:</Text>
+            <MilestoneTimeline startAt={item.startAt} targetHours={item.targetHours ?? 16} now={item.endAt ?? Date.now()} />
           </View>
         )}
         ListEmptyComponent={<Text>No history yet.</Text>}
