@@ -1,5 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { t } from '../locales';
+import { useNBStore } from '../../store/store';
 
 type Milestone = {
   key: string;
@@ -42,6 +44,7 @@ export default function MilestoneTimeline({
   currentKey?: string;
 }) {
   const current = now ?? Date.now();
+  const { lang } = useNBStore();
 
   return (
     <View style={styles.container}>
@@ -58,7 +61,9 @@ export default function MilestoneTimeline({
           <View key={m.key} style={styles.row}>
             <Text style={[styles.icon, (isCurrent || passed) ? styles.iconActive : styles.iconInactive]}>{icon}</Text>
             <View style={styles.meta}>
-              <Text style={[styles.label, (isCurrent || passed) && styles.labelActive]}>{m.label}</Text>
+              <Text style={[styles.label, (isCurrent || passed) && styles.labelActive]}>
+                {t(lang, `milestone.${m.key}`)}
+              </Text>
               <Text style={styles.time}>
                 {formatTime(ts)}
                 {isCurrent && ts > current ? ` (remaining ${formatRemaining(ts - current)})` : m.offsetHours === 0 ? '' : ` (${m.offsetHours}h)`}

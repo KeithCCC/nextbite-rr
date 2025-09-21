@@ -1,0 +1,15 @@
+{
+  "history": {
+    "title": "履歴",
+    "start": "開始",
+    "end": "終了",
+    "duration": "所要時間",
+    "timelineResult": "タイムライン結果",
+    "min": "分",
+    "hour": "時間"
+  },
+  "common": {
+    "en": "英語",
+    "ja": "日本語"
+  }
+}

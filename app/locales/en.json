@@ -1,0 +1,14 @@
+import en from './en.json';
+import ja from './ja.json';
+
+const resources = { en, ja };
+
+export function t(lang: 'en' | 'ja', key: string): string {
+  const keys = key.split('.');
+  let value: any = resources[lang];
+  for (const k of keys) {
+    value = value?.[k];
+    if (value === undefined) return key;
+  }
+  return typeof value === 'string' ? value : key;
+}

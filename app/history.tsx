@@ -2,15 +2,19 @@ import React from 'react';
 import { View, Text, FlatList, StyleSheet, Button } from 'react-native';
 import { useNBStore } from '../store/store';
 import MilestoneTimeline from './components/MilestoneTimeline';
+import { t } from './locales';
 
 export default function HistoryScreen() {
   const { history, lang, setLang } = useNBStore();
   return (
     <View style={styles.container}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>
+        {t(lang, 'history.title')}
+      </Text>
       <View style={styles.row}>
-        <Button title="EN" onPress={() => setLang('en')} />
+        <Button title={t('en', 'common.en')} onPress={() => setLang('en')} />
         <View style={{ width: 8 }} />
-        <Button title="JA" onPress={() => setLang('ja')} />
+        <Button title={t('ja', 'common.ja')} onPress={() => setLang('ja')} />
       </View>
       <FlatList
         data={history}
@@ -18,17 +22,18 @@ export default function HistoryScreen() {
         renderItem={({ item }: { item: any }) => (
           <View style={styles.card}>
             <Text>
-              {new Date(item.startAt).toLocaleString()} → {item.endAt ? new Date(item.endAt).toLocaleString() : '--'}
+              {t(lang, 'history.start')}: {new Date(item.startAt).toLocaleString()} → {t(lang, 'history.end')}: {item.endAt ? new Date(item.endAt).toLocaleString() : '--'}
             </Text>
             <Text>
-              {item.success ? '○' : '×'} | {item.durationMin ?? '-'} min
+              {item.success ? '○' : '×'} | {item.durationMin ?? '-'} {t(lang, 'history.min')}
             </Text>
-
-            <Text style={{ marginTop: 8, fontWeight: '700' }}>Timeline Result:</Text>
+            <Text style={{ marginTop: 8, fontWeight: '700' }}>
+              {t(lang, 'history.timelineResult')}:
+            </Text>
             <MilestoneTimeline startAt={item.startAt} targetHours={item.targetHours ?? 16} now={item.endAt ?? Date.now()} />
           </View>
         )}
-        ListEmptyComponent={<Text>No history yet.</Text>}
+        ListEmptyComponent={<Text>{t(lang, 'common.noHistory')}</Text>}
       />
     </View>
   );

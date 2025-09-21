@@ -4,6 +4,7 @@ import { Picker } from '@react-native-picker/picker';
 import ProgressRing from './components/ProgressRing';
 import MilestoneTimeline from './components/MilestoneTimeline';
 import { useNBStore } from '../store/store';
+import { t } from './locales';
 
 const PRESETS: Array<12 | 14 | 16 | 18> = [12, 14, 16, 18];
 
@@ -18,7 +19,7 @@ function formatHMS(ms: number) {
 }
 
 export default function TimerScreen() {
-  const { preset, current, setPreset, start, stop, updateStart, reconcileOnResume } = useNBStore();
+  const { preset, current, setPreset, start, stop, updateStart, reconcileOnResume, lang } = useNBStore();
   const [now, setNow] = useState(Date.now());
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [selectedHour, setSelectedHour] = useState(8);
@@ -94,7 +95,7 @@ export default function TimerScreen() {
   // --- UI ---
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Timer</Text>
+      <Text style={styles.header}>{t(lang, 'timer.title')}</Text>
 
       {/* ProgressRing and Time Left side by side */}
       <View style={styles.progressRow}>
@@ -103,14 +104,13 @@ export default function TimerScreen() {
             progress={progress}
             radius={50}
             stroke={10}
-            // Pass a render prop for center label
             centerLabel={
               <Text style={styles.progressHourLabel}>{(current?.targetHours ?? preset)} hr</Text>
             }
           />
         </View>
         <View style={styles.timeLeftBox}>
-          <Text style={styles.timeLeftLabel}>Time left</Text>
+          <Text style={styles.timeLeftLabel}>{t(lang, 'timer.timeLeft')}</Text>
           <Text style={styles.timeLeftValue}>{formatHMS(remaining)}</Text>
         </View>
       </View>
@@ -118,14 +118,14 @@ export default function TimerScreen() {
       {/* Start/End/EDIT row */}
       <View style={styles.infoRow}>
         <View style={styles.infoCard}>
-          <Text style={styles.infoLabel}>Start</Text>
+          <Text style={styles.infoLabel}>{t(lang, 'timer.start')}</Text>
           <Text style={styles.infoValue}>{current ? new Date(current.startAt).toLocaleString() : '--'}</Text>
           <TouchableOpacity style={styles.editBtn} onPress={showTimePickerModal}>
-            <Text style={styles.editBtnText}>EDIT</Text>
+            <Text style={styles.editBtnText}>{t(lang, 'timer.edit')}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.infoCard}>
-          <Text style={styles.infoLabel}>Planned End</Text>
+          <Text style={styles.infoLabel}>{t(lang, 'timer.plannedEnd')}</Text>
           <Text style={styles.infoValue}>{current?.plannedEndAt ? new Date(current.plannedEndAt).toLocaleTimeString() : '--:--:--'}</Text>
         </View>
       </View>
@@ -148,7 +148,7 @@ export default function TimerScreen() {
         onPress={() => stop(false)}
         disabled={!current}
       >
-        <Text style={styles.endFastingBtnText}>End Fasting</Text>
+        <Text style={styles.endFastingBtnText}>{t(lang, 'timer.endFasting')}</Text>
       </TouchableOpacity>
 
       {/* Floating Modal for Time Picker */}
