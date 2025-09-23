@@ -1,4 +1,7 @@
 export default {
+  "app": {
+    "title": "Simple Fasting Timer"
+  },
   "timer": {
     "title": "Timer",
     "intermittentFasting": "Intermittent Fasting",

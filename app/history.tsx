@@ -30,7 +30,11 @@ export default function HistoryScreen() {
             <Text style={{ marginTop: 8, fontWeight: '700' }}>
               {t(lang, 'history.timelineResult')}:
             </Text>
-            <MilestoneTimeline startAt={item.startAt} targetHours={item.targetHours ?? 16} now={item.endAt ?? Date.now()} />
+            <MilestoneTimeline 
+              startAt={item.startAt} 
+              targetHours={item.targetHours} 
+              now={item.endAt} 
+            />
           </View>
         )}
         ListEmptyComponent={<Text>{t(lang, 'common.noHistory')}</Text>}

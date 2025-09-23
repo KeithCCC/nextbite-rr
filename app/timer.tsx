@@ -173,6 +173,8 @@ export default function TimerScreen() {
           currentKey={currentKey}
           style={styles.timeline}
           checkmarkColor="#4CAF50"
+          showMessages={true}    // Show messages on timer screen
+          showInfoIcon={true}    // Show info icon on timer screen
         />
       )}
 

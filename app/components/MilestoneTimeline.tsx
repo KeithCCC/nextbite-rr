@@ -37,17 +37,20 @@ export default function MilestoneTimeline({
   targetHours,
   now,
   currentKey,
+  showMessages = false, // Add this prop to control messages
+  showInfoIcon = false, // Add this prop to control info icon
 }: {
   startAt: number;
   targetHours: number;
   now?: number;
   currentKey?: string;
+  showMessages?: boolean;
+  showInfoIcon?: boolean;
 }) {
   const current = now ?? Date.now();
   const { lang } = useNBStore();
 
   const handleInfoPress = () => {
-    // Add your info action here (e.g., show modal with milestone details)
     console.log('Info pressed');
   };
 
@@ -74,9 +77,11 @@ export default function MilestoneTimeline({
                     <Text style={[styles.label, (isCurrent || passed) && styles.labelActive]}>
                       {t(lang, `milestone.${m.key}`)}
                     </Text>
-                    <Text style={styles.encouragement}>
-                      {t(lang, `milestone.${m.key}Message`)}
-                    </Text>
+                    {showMessages && (
+                      <Text style={styles.encouragement}>
+                        {t(lang, `milestone.${m.key}Message`)}
+                      </Text>
+                    )}
                   </View>
                   <Text style={styles.time}>
                     {formatTime(ts)}
@@ -89,15 +94,17 @@ export default function MilestoneTimeline({
         </View>
 
         {/* Info region that matches milestone list height */}
-        <View style={styles.infoRegion}>
-          <TouchableOpacity style={styles.infoButton} onPress={handleInfoPress}>
-            <Image 
-              source={require('../../assets/info.png')}
-              style={styles.infoIcon}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
-        </View>
+        {showInfoIcon && (
+          <View style={styles.infoRegion}>
+            <TouchableOpacity style={styles.infoButton} onPress={handleInfoPress}>
+              <Image 
+                source={require('../../assets/info.png')}
+                style={styles.infoIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -110,7 +117,7 @@ const styles = StyleSheet.create({
   },
   timelineContainer: {
     flexDirection: 'row',
-    alignItems: 'stretch', // This makes both children stretch to same height
+    alignItems: 'stretch',
   },
   milestoneList: {
     flex: 1,
@@ -159,17 +166,17 @@ const styles = StyleSheet.create({
   },
   infoRegion: {
     marginLeft: 12,
-    justifyContent: 'center', // Centers the button vertically within the region
+    justifyContent: 'center',
     alignItems: 'center',
   },
   infoButton: {
-    flex: 1, // Takes full height of the region
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     width: 60,
   },
   infoIcon: {
-    flex: 1, // Expands to fill the button (which fills the region)
+    flex: 1,
     width: '100%',
     maxWidth: 60,
   },

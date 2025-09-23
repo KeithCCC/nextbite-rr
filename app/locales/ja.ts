@@ -1,4 +1,7 @@
 export default {
+  "app": {
+    "title": "シンプル断食タイマー"
+  },
   "timer": {
     "title": "タイマー",
     "intermittentFasting": "断続的断食",
