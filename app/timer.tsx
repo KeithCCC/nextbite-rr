@@ -55,26 +55,59 @@ export default function TimerScreen() {
     let hour24 = selectedHour;
     if (isAM && selectedHour === 12) hour24 = 0;
     else if (!isAM && selectedHour !== 12) hour24 = selectedHour + 12;
+    
     const finalTime = new Date();
     finalTime.setHours(hour24, selectedMinute, 0, 0);
-    if (finalTime > nowDate) finalTime.setDate(finalTime.getDate() - 1);
+    
+    // ADD THIS LINE to persist the preset change
+    setPreset(dialogPreset);
+    
     if (current) {
-      updateStart(Math.floor((finalTime.getTime() - current.startAt) / (60 * 1000)), dialogPreset);
+      // UPDATING EXISTING TIMER: Only adjust the start time, don't change the reference date
+      // Keep the same date as the original start time
+      const originalStartDate = new Date(current.startAt);
+      finalTime.setFullYear(originalStartDate.getFullYear());
+      finalTime.setMonth(originalStartDate.getMonth());
+      finalTime.setDate(originalStartDate.getDate());
+      
+      // If the time would be in the future, move it to the previous day
+      if (finalTime > nowDate) {
+        finalTime.setDate(finalTime.getDate() - 1);
+      }
+      
+      const timeDifferenceMins = Math.floor((finalTime.getTime() - current.startAt) / (60 * 1000));
+      updateStart(timeDifferenceMins, dialogPreset);
     } else {
+      // STARTING FRESH TIMER: Use current date/time as reference
+      // If the selected time is in the future (later today), assume it's from yesterday
+      if (finalTime > nowDate) {
+        finalTime.setDate(finalTime.getDate() - 1);
+      }
+      
       start(finalTime.getTime(), dialogPreset);
     }
     setShowTimePicker(false);
   };
 
   const showTimePickerModal = () => {
-    const currentTime = new Date();
+    let currentTime;
+    
+    if (current) {
+      // EDITING EXISTING TIMER: Use the current start time as the initial value
+      currentTime = new Date(current.startAt);
+    } else {
+      // STARTING FRESH TIMER: Use current time as initial value
+      currentTime = new Date();
+    }
+    
     const currentHour12 = currentTime.getHours() % 12 || 12;
     const currentMinute = Math.floor(currentTime.getMinutes() / 5) * 5;
     const currentIsAM = currentTime.getHours() < 12;
+    
     setSelectedHour(currentHour12);
     setSelectedMinute(currentMinute);
     setIsAM(currentIsAM);
-    setDialogPreset(preset);
+    setDialogPreset(current?.targetHours ?? preset);
     setShowTimePicker(true);
   };
 
@@ -92,6 +125,7 @@ export default function TimerScreen() {
     }
   }
 
+  const displayHours = showTimePicker ? dialogPreset : (current?.targetHours ?? preset);
   // --- UI ---
   return (
     <View style={styles.container}>
@@ -105,7 +139,7 @@ export default function TimerScreen() {
             radius={50}
             stroke={10}
             centerLabel={
-              <Text style={styles.progressHourLabel}>{(current?.targetHours ?? preset)} hr</Text>
+              <Text style={styles.progressHourLabel}>{displayHours} hr</Text>
             }
           />
         </View>

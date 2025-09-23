@@ -18,11 +18,17 @@ export default {
   },
   "milestone": {
     "started": "Fasting has started",
+    "startedMessage": "Let's go! Switch it up!",
     "insulin": "Insulin levels drop",
+    "insulinMessage": "Ready to go!",
     "blood": "Blood sugar",
+    "bloodMessage": "Feeling stable now♪",
     "fat": "Fat burning",
+    "fatMessage": "Burn, burn! 🔥",
     "ketosis": "Ketosis",
-    "autophagy": "Autophagy"
+    "ketosisMessage": "Power at full tank!",
+    "autophagy": "Autophagy",
+    "autophagyMessage": "Making you sparkle✨"
   },
   "common": {
     "en": "EN",

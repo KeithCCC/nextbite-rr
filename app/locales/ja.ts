@@ -18,11 +18,17 @@ export default {
   },
   "milestone": {
     "started": "断食開始",
+    "startedMessage": "いっけー！切り替え！",
     "insulin": "インスリン低下",
-    "blood": "血糖値",
+    "insulinMessage": "準備はバッチリ！",
+    "blood": "血糖値安定",
+    "bloodMessage": "落ち着いてきたね♪",
     "fat": "脂肪燃焼",
+    "fatMessage": "燃えろ燃えろ〜🔥",
     "ketosis": "ケトーシス",
-    "autophagy": "オートファジー"
+    "ketosisMessage": "パワー満タンだ！",
+    "autophagy": "オートファジー",
+    "autophagyMessage": "ピカピカにするよ✨"
   },
   "common": {
     "en": "英語",
