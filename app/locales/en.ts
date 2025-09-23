@@ -8,8 +8,23 @@ export default {
     "timeLeft": "Time left",
     "start": "Start",
     "plannedEnd": "Planned End",
+    "completed": "COMPLETED",
+    "goalReached": "Goal Reached!",
     "edit": "EDIT",
-    "endFasting": "End Fasting"
+    "endFasting": "End Fasting",
+    "endFast": "End Fast",
+    "selectStartTime": "Select start time",
+    "updateStartTime": "Update start time",
+    "date": "Date:",
+    "hour": "Hour:",
+    "minute": "Minute:",
+    "period": "Period:",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "twoDaysAgo": "2 days ago",
+    "confirmStart": "CONFIRM START",
+    "updateStart": "UPDATE START",
+    "cancel": "CANCEL"
   },
   "history": {
     "title": "History",
@@ -25,17 +40,15 @@ export default {
     "insulin": "Insulin levels drop",
     "insulinMessage": "Ready to go!",
     "blood": "Blood sugar",
-    "bloodMessage": "Feeling stable now♪",
+    "bloodMessage": "Feeling stable now ♪",
     "fat": "Fat burning",
-    "fatMessage": "Burn, burn! 🔥",
+    "fatMessage": "Burn, burn!",
     "ketosis": "Ketosis",
     "ketosisMessage": "Power at full tank!",
     "autophagy": "Autophagy",
-    "autophagyMessage": "Making you sparkle✨"
+    "autophagyMessage": "Making you sparkle ✨"
   },
   "common": {
-    "en": "EN",
-    "ja": "JA",
-    "noHistory": "No history yet."
+    "noHistory": "No fasting history yet."
   }
 };

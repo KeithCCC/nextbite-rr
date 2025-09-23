@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, Modal, Alert } from 'react-native';
 import { useNBStore } from '../store/store';
 import MilestoneTimeline from './components/MilestoneTimeline';
+import { AdBanner } from './components/AdBanner';
 import { t } from './locales';
 
 const LANGUAGES = [
@@ -20,7 +21,7 @@ export default function HistoryScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={{ fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 6 }}>
         {t(lang, 'history.title')}
       </Text>
 
@@ -93,24 +94,27 @@ export default function HistoryScreen() {
           </View>
         </TouchableOpacity>
       </Modal>
+
+      {/* Ad Banner at bottom */}
+      <AdBanner style={styles.adBanner} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  card: { padding: 12, borderWidth: 1, borderColor: '#ddd', borderRadius: 8, marginBottom: 8 },
+  container: { flex: 1, padding: 12, paddingBottom: 60 },
+  card: { padding: 8, borderWidth: 1, borderColor: '#ddd', borderRadius: 6, marginBottom: 6 },
   languageButton: {
     alignSelf: 'flex-end',
     backgroundColor: '#007AFF',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    marginBottom: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 4,
+    marginBottom: 8,
   },
   languageButtonText: {
     color: 'white',
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '500',
   },
   modalOverlay: {
@@ -155,5 +159,11 @@ const styles = StyleSheet.create({
     color: '#007AFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  adBanner: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
 });

@@ -8,8 +8,23 @@ export default {
     "timeLeft": "残り時間",
     "start": "開始",
     "plannedEnd": "予定終了",
+    "completed": "完了",
+    "goalReached": "目標達成！",
     "edit": "編集",
-    "endFasting": "断食終了"
+    "endFasting": "断食終了",
+    "endFast": "断食終了",
+    "selectStartTime": "開始時刻を選択",
+    "updateStartTime": "開始時刻を更新",
+    "date": "日付:",
+    "hour": "時:",
+    "minute": "分:",
+    "period": "午前/午後:",
+    "today": "今日",
+    "yesterday": "昨日", 
+    "twoDaysAgo": "2日前",
+    "confirmStart": "開始確定",
+    "updateStart": "開始更新", 
+    "cancel": "キャンセル"
   },
   "history": {
     "title": "履歴",
@@ -21,21 +36,19 @@ export default {
   },
   "milestone": {
     "started": "断食開始",
-    "startedMessage": "いっけー！切り替え！",
+    "startedMessage": "いこう！切り替えよ！",
     "insulin": "インスリン低下",
     "insulinMessage": "準備はバッチリ！",
     "blood": "血糖値安定",
-    "bloodMessage": "落ち着いてきたね♪",
+    "bloodMessage": "安定感いてきたね♪",
     "fat": "脂肪燃焼",
-    "fatMessage": "燃えろ燃えろ〜🔥",
+    "fatMessage": "燃える燃える🔥",
     "ketosis": "ケトーシス",
     "ketosisMessage": "パワー満タンだ！",
     "autophagy": "オートファジー",
     "autophagyMessage": "ピカピカにするよ✨"
   },
   "common": {
-    "en": "英語",
-    "ja": "日本語",
-    "noHistory": "履歴がありません。"
+    "noHistory": "断食履歴がありません。"
   }
 };

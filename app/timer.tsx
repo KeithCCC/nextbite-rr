@@ -3,6 +3,7 @@ import { View, Text, Button, StyleSheet, TouchableOpacity, Modal } from 'react-n
 import { Picker } from '@react-native-picker/picker';
 import ProgressRing from './components/ProgressRing';
 import MilestoneTimeline from './components/MilestoneTimeline';
+import { AdBanner } from './components/AdBanner';
 import { useNBStore } from '../store/store';
 import { t } from './locales';
 
@@ -18,6 +19,24 @@ function formatHMS(ms: number) {
   return `${isNegative ? '-' : ''}${hh}:${mm}:${ss}`;
 }
 
+// Add helper function for formatting start time (month/day hour:minute)
+function formatStartTime(timestamp: number) {
+  const date = new Date(timestamp);
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const day = date.getDate().toString().padStart(2, '0');
+  const hour = date.getHours().toString().padStart(2, '0');
+  const minute = date.getMinutes().toString().padStart(2, '0');
+  return `${month}/${day} ${hour}:${minute}`;
+}
+
+// Add helper function for formatting planned end time (hour:minute only)
+function formatPlannedTime(timestamp: number) {
+  const date = new Date(timestamp);
+  const hour = date.getHours().toString().padStart(2, '0');
+  const minute = date.getMinutes().toString().padStart(2, '0');
+  return `${hour}:${minute}`;
+}
+
 export default function TimerScreen() {
   const { preset, current, setPreset, start, stop, updateStart, reconcileOnResume, lang } = useNBStore();
   const [now, setNow] = useState(Date.now());
@@ -27,6 +46,12 @@ export default function TimerScreen() {
   const [isAM, setIsAM] = useState(true);
   // NEW: local fasting hour for dialog
   const [dialogPreset, setDialogPreset] = useState(preset);
+  // NEW: date selection options
+  const [selectedDateOption, setSelectedDateOption] = useState<'yesterday' | 'today' | '2daysAgo'>('today'); // Changed from 'yesterday' to 'today'
+  const [selectedDate, setSelectedDate] = useState<'2days' | 'yesterday' | 'today'>('today'); // Changed from 'yesterday' to 'today'
+
+  // Helper for safe language handling
+  const currentLang = (lang || 'en') as 'en' | 'ja';
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -50,41 +75,40 @@ export default function TimerScreen() {
     return Math.min(1, Math.max(0, progressValue));
   }, [current?.startAt, current?.plannedEndAt, now]);
 
+  // Add completion status check
+  const isCompleted = useMemo(() => {
+    if (!current?.plannedEndAt) return false;
+    return now >= current.plannedEndAt;
+  }, [current?.plannedEndAt, now]);
+
   const handleStartFasting = () => {
     const nowDate = new Date();
     let hour24 = selectedHour;
     if (isAM && selectedHour === 12) hour24 = 0;
     else if (!isAM && selectedHour !== 12) hour24 = selectedHour + 12;
     
+    // Calculate the target date based on selection
     const finalTime = new Date();
     finalTime.setHours(hour24, selectedMinute, 0, 0);
+    
+    // Apply date offset based on selected option
+    if (selectedDateOption === 'yesterday') {
+      finalTime.setDate(finalTime.getDate() - 1);
+    } else if (selectedDateOption === '2daysAgo') {
+      finalTime.setDate(finalTime.getDate() - 2);
+    }
+    // 'today' doesn't need offset
     
     // ADD THIS LINE to persist the preset change
     setPreset(dialogPreset);
     
     if (current) {
-      // UPDATING EXISTING TIMER: Only adjust the start time, don't change the reference date
-      // Keep the same date as the original start time
-      const originalStartDate = new Date(current.startAt);
-      finalTime.setFullYear(originalStartDate.getFullYear());
-      finalTime.setMonth(originalStartDate.getMonth());
-      finalTime.setDate(originalStartDate.getDate());
-      
-      // If the time would be in the future, move it to the previous day
-      if (finalTime > nowDate) {
-        finalTime.setDate(finalTime.getDate() - 1);
-      }
-      
+      // UPDATING EXISTING TIMER
       const timeDifferenceMins = Math.floor((finalTime.getTime() - current.startAt) / (60 * 1000));
-      updateStart(timeDifferenceMins, dialogPreset);
+      updateStart(timeDifferenceMins);
     } else {
-      // STARTING FRESH TIMER: Use current date/time as reference
-      // If the selected time is in the future (later today), assume it's from yesterday
-      if (finalTime > nowDate) {
-        finalTime.setDate(finalTime.getDate() - 1);
-      }
-      
-      start(finalTime.getTime(), dialogPreset);
+      // STARTING FRESH TIMER
+      start(finalTime.getTime());
     }
     setShowTimePicker(false);
   };
@@ -129,63 +153,77 @@ export default function TimerScreen() {
   // --- UI ---
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>{t(lang, 'timer.title')}</Text>
+      <Text style={styles.header}>{t(currentLang, 'timer.title')}</Text>
 
       {/* ProgressRing and Time Left side by side */}
       <View style={styles.progressRow}>
         <View style={{alignItems: 'center', justifyContent: 'center'}}>
           <ProgressRing
             progress={progress}
-            radius={50}
-            stroke={10}
+            radius={40}
+            stroke={8}
             centerLabel={
               <Text style={styles.progressHourLabel}>{displayHours} hr</Text>
             }
           />
         </View>
         <View style={styles.timeLeftBox}>
-          <Text style={styles.timeLeftLabel}>{t(lang, 'timer.timeLeft')}</Text>
+          <Text style={styles.timeLeftLabel}>{t(currentLang, 'timer.timeLeft')}</Text>
           <Text style={styles.timeLeftValue}>{formatHMS(remaining)}</Text>
         </View>
       </View>
 
       {/* Start/End/EDIT row */}
       <View style={styles.infoRow}>
-        <View style={styles.infoCard}>
-          <Text style={styles.infoLabel}>{t(lang, 'timer.start')}</Text>
-          <Text style={styles.infoValue}>{current ? new Date(current.startAt).toLocaleString() : '--'}</Text>
-          <TouchableOpacity style={styles.editBtn} onPress={showTimePickerModal}>
-            <Text style={styles.editBtnText}>{t(lang, 'timer.edit')}</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.infoCard}>
-          <Text style={styles.infoLabel}>{t(lang, 'timer.plannedEnd')}</Text>
-          <Text style={styles.infoValue}>{current?.plannedEndAt ? new Date(current.plannedEndAt).toLocaleTimeString() : '--:--:--'}</Text>
+        <TouchableOpacity style={styles.startTimeButton} onPress={showTimePickerModal}>
+          <Text style={styles.infoLabel}>{t(currentLang, 'timer.start')} ✏️</Text>
+          <Text style={styles.infoValueLarge}>{current ? formatStartTime(current.startAt) : '--'}</Text>
+          <Text style={styles.tapHint}>Tap to edit</Text>
+        </TouchableOpacity>
+        <View style={[
+          styles.infoCard,
+          isCompleted && styles.completedCard
+        ]}>
+          <Text style={styles.infoLabel}>
+            {t(currentLang, 'timer.plannedEnd')}
+            {isCompleted && (
+              <Text style={styles.completedBadge}> {t(currentLang, 'timer.completed')}</Text>
+            )}
+          </Text>
+          <Text style={[
+            styles.infoValueLarge,
+            isCompleted && styles.completedText
+          ]}>
+            {current?.plannedEndAt ? formatPlannedTime(current.plannedEndAt) : '--:--'}
+          </Text>
+          {isCompleted && (
+            <Text style={styles.completedIndicator}>✅ {t(currentLang, 'timer.goalReached')}</Text>
+          )}
         </View>
       </View>
 
-      {/* Milestone timeline */}
-      {current?.startAt && (
-        <MilestoneTimeline
-          startAt={current.startAt}
-          targetHours={current.targetHours ?? preset}
-          now={now}
-          currentKey={currentKey}
-          style={styles.timeline}
-          checkmarkColor="#4CAF50"
-          showMessages={true}    // Show messages on timer screen
-          showInfoIcon={true}    // Show info icon on timer screen
-        />
-      )}
-
-      {/* End Fasting button */}
+      {/* End Fasting button - moved here */}
       <TouchableOpacity
         style={styles.endFastingBtn}
         onPress={() => stop(false)}
         disabled={!current}
       >
-        <Text style={styles.endFastingBtnText}>{t(lang, 'timer.endFasting')}</Text>
+        <Text style={styles.endFastingBtnText}>{t(currentLang, 'timer.endFast')}</Text>
       </TouchableOpacity>
+
+      {/* Milestone timeline */}
+      {current?.startAt && (
+        <View style={styles.timeline}>
+          <MilestoneTimeline
+            startAt={current.startAt}
+            targetHours={current.targetHours ?? preset}
+            now={now}
+            currentKey={currentKey}
+            showMessages={true}    // Show messages on timer screen
+            showInfoIcon={true}    // Show info icon on timer screen
+          />
+        </View>
+      )}
 
       {/* Floating Modal for Time Picker */}
       <Modal
@@ -197,41 +235,93 @@ export default function TimerScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.timePickerLabel}>
-              {current ? 'Update start time' : 'Select start time'}: {selectedHour}:{selectedMinute.toString().padStart(2, '0')} {isAM ? 'AM' : 'PM'}
+              {current ? t(currentLang, 'timer.updateStartTime') : t(currentLang, 'timer.selectStartTime')}: {selectedHour}:{selectedMinute.toString().padStart(2, '0')} {isAM ? 'AM' : 'PM'}
             </Text>
+            
+            {/* Date Selection */}
+            <View style={styles.dateSelectionContainer}>
+              <Text style={styles.pickerLabel}>{t(currentLang, 'timer.date')}</Text>
+              <View style={styles.dateOptionsRow}>
+                <TouchableOpacity
+                  style={[
+                    styles.dateOptionBtn,
+                    selectedDateOption === '2daysAgo' ? styles.dateOptionBtnActive : styles.dateOptionBtnInactive,
+                  ]}
+                  onPress={() => setSelectedDateOption('2daysAgo')}
+                >
+                  <Text style={selectedDateOption === '2daysAgo' ? styles.dateOptionTextActive : styles.dateOptionTextInactive}>
+                    {t(currentLang, 'timer.twoDaysAgo')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.dateOptionBtn,
+                    selectedDateOption === 'yesterday' ? styles.dateOptionBtnActive : styles.dateOptionBtnInactive,
+                  ]}
+                  onPress={() => setSelectedDateOption('yesterday')}
+                >
+                  <Text style={selectedDateOption === 'yesterday' ? styles.dateOptionTextActive : styles.dateOptionTextInactive}>
+                    {t(currentLang, 'timer.yesterday')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.dateOptionBtn,
+                    selectedDateOption === 'today' ? styles.dateOptionBtnActive : styles.dateOptionBtnInactive,
+                  ]}
+                  onPress={() => setSelectedDateOption('today')}
+                >
+                  <Text style={selectedDateOption === 'today' ? styles.dateOptionTextActive : styles.dateOptionTextInactive}>
+                    {t(currentLang, 'timer.today')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
             <View style={styles.timeRowContainer}>
               <View style={styles.timeColumn}>
-                <Text style={styles.pickerLabel}>Hour:</Text>
-                <View style={styles.pickerContainer}>
+                <Text style={styles.pickerLabel}>{t(currentLang, 'timer.hour')}</Text>
+                <View style={styles.pickerWrapper}>
+                  <Text style={styles.pickerValue}>{selectedHour}</Text>
                   <Picker
                     selectedValue={selectedHour}
                     style={styles.picker}
                     onValueChange={(itemValue) => setSelectedHour(itemValue)}
                   >
                     {[1,2,3,4,5,6,7,8,9,10,11,12].map(hour => (
-                      <Picker.Item key={hour} label={hour.toString()} value={hour} />
+                      <Picker.Item 
+                        key={hour} 
+                        label={hour.toString()} 
+                        value={hour}
+                      />
                     ))}
                   </Picker>
                 </View>
               </View>
               <View style={styles.timeColumn}>
-                <Text style={styles.pickerLabel}>Minute:</Text>
-                <View style={styles.pickerContainer}>
+                <Text style={styles.pickerLabel}>{t(currentLang, 'timer.minute')}</Text>
+                <View style={styles.pickerWrapper}>
+                  <Text style={styles.pickerValue}>{selectedMinute.toString().padStart(2,'0')}</Text>
                   <Picker
                     selectedValue={selectedMinute}
                     style={styles.picker}
                     onValueChange={(itemValue) => setSelectedMinute(itemValue)}
                   >
-                    {[0,5,10,15,20,25,30,35,40,45,50,55].map(minute => (
-                      <Picker.Item key={minute} label={minute.toString().padStart(2,'0')} value={minute} />
+                    {[0,10,20,30,40,50].map(minute => (
+                      <Picker.Item 
+                        key={minute} 
+                        label={minute.toString().padStart(2,'0')} 
+                        value={minute}
+                      />
                     ))}
                   </Picker>
                 </View>
               </View>
             </View>
             <View style={styles.pickerRow}>
-              <Text style={styles.pickerLabel}>Period:</Text>
-              <View style={styles.pickerContainer}>
+              <Text style={styles.pickerLabel}>{t(currentLang, 'timer.period')}</Text>
+              <View style={styles.pickerWrapper}>
+                <Text style={styles.pickerValue}>{isAM ? 'AM' : 'PM'}</Text>
                 <Picker
                   selectedValue={isAM ? 'AM' : 'PM'}
                   style={styles.picker}
@@ -260,38 +350,76 @@ export default function TimerScreen() {
               ))}
             </View>
             <View style={styles.buttonRow}>
-              <Button title={current ? "UPDATE START" : "CONFIRM START"} onPress={handleStartFasting} />
+              <Button title={current ? t(currentLang, 'timer.updateStart') : t(currentLang, 'timer.confirmStart')} onPress={handleStartFasting} />
               <View style={{ width: 12 }} />
-              <Button title="CANCEL" onPress={() => setShowTimePicker(false)} />
+              <Button title={t(currentLang, 'timer.cancel')} onPress={() => setShowTimePicker(false)} />
             </View>
           </View>
         </View>
       </Modal>
+
+      {/* Ad Banner at bottom */}
+      <AdBanner style={styles.adBanner} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', paddingTop: 32 },
-  header: { fontSize: 22, fontWeight: 'bold', marginBottom: 8, textAlign: 'left', marginLeft: 16 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  container: { flex: 1, backgroundColor: '#fff', paddingTop: 16, paddingBottom: 60 },
+  header: { fontSize: 18, fontWeight: 'bold', marginBottom: 8, textAlign: 'center' },
+  progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   timeLeftBox: { marginLeft: 18, alignItems: 'center' },
-  timeLeftLabel: { fontSize: 18, color: '#333' },
-  timeLeftValue: { fontSize: 22, fontWeight: 'bold', color: '#333', marginTop: 2 },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: 8 },
+  timeLeftLabel: { fontSize: 16, color: '#333' },
+  timeLeftValue: { fontSize: 20, fontWeight: 'bold', color: '#333', marginTop: 2 },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: 6 },
   infoCard: {
     backgroundColor: '#fff',
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: '#bbb',
-    padding: 12,
+    padding: 8,
     marginHorizontal: 6,
     alignItems: 'center',
-    minWidth: 150,
+    minWidth: 140,
     elevation: 2,
   },
-  infoLabel: { fontSize: 14, color: '#888', marginBottom: 2 },
-  infoValue: { fontSize: 15, color: '#222', marginBottom: 6 },
+  completedCard: {
+    backgroundColor: '#E8F5E8', // Light green background
+    borderColor: '#4CAF50', // Green border
+    borderWidth: 2,
+    elevation: 4,
+    shadowColor: '#4CAF50',
+    shadowOpacity: 0.3,
+  },
+  startTimeButton: {
+    backgroundColor: '#E3F2FD', // Light blue background to show it's interactive
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#2196F3', // Blue border
+    padding: 8,
+    marginHorizontal: 6,
+    alignItems: 'center',
+    minWidth: 140,
+    elevation: 3, // Higher elevation than regular cards
+    shadowColor: '#2196F3',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  tapHint: {
+    fontSize: 10,
+    color: '#2196F3',
+    fontStyle: 'italic',
+    marginTop: 2,
+  },
+  infoLabel: { fontSize: 12, color: '#888', marginBottom: 1 },
+  infoValue: { fontSize: 13, color: '#222', marginBottom: 4 },
+  infoValueLarge: { 
+    fontSize: 18, 
+    color: '#222', 
+    marginBottom: 4, 
+    fontWeight: 'bold' 
+  },
   editBtn: {
     backgroundColor: '#FF6B6B',
     borderRadius: 6,
@@ -301,18 +429,22 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   editBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 15 },
-  timeline: { marginVertical: 12 },
+  timeline: { marginVertical: 8 },
   endFastingBtn: {
     backgroundColor: '#0099ff',
-    borderRadius: 8,
-    paddingVertical: 14,
+    borderRadius: 25, // Much more rounded like a pill shape
+    paddingVertical: 12,
     paddingHorizontal: 40,
     alignSelf: 'center',
-    marginTop: 18,
-    marginBottom: 12,
-    elevation: 2,
+    marginTop: 8,
+    marginBottom: 6,
+    elevation: 3,
+    shadowColor: '#0099ff',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
-  endFastingBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 18 },
+  endFastingBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
   // Modal styles
   modalOverlay: {
     flex: 1,
@@ -334,22 +466,64 @@ const styles = StyleSheet.create({
   pickerRow: { marginBottom: 10, alignItems: 'center' },
   pickerLabel: { fontSize: 14, marginBottom: 6, fontWeight: 'bold', textAlign: 'center' },
   pickerContainer: {
-    backgroundColor: 'white',
+    backgroundColor: '#f8f8f8',
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#ddd',
     width: 120,
+    height: 50,
+    justifyContent: 'center',
   },
-  picker: { height: 50 },
+  pickerWrapper: {
+    position: 'relative',
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#ddd',
+    width: 120,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pickerValue: {
+    position: 'absolute',
+    fontSize: 16,
+    color: '#333',
+    fontWeight: 'bold',
+    zIndex: 1,
+    backgroundColor: 'transparent',
+    pointerEvents: 'none',
+  },
+  picker: { 
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    opacity: 0,
+  },
+  pickerButton: {
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#ddd',
+    width: 120,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pickerButtonText: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: 'bold',
+  },
   buttonRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 12, marginBottom: 8, alignItems: 'center' },
   progressHourLabel: {
     position: 'absolute',
     alignSelf: 'center',
     textAlign: 'center',
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: 'bold',
     color: '#19aaff',
-    top: 40, // adjust as needed for vertical centering
+    top: 32, // adjust for smaller ring
     left: 0,
     right: 0,
   },
@@ -382,5 +556,63 @@ const styles = StyleSheet.create({
     color: '#333',
     fontWeight: 'bold',
     fontSize: 16,
+  },
+  dateSelectionContainer: {
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  dateOptionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  dateOptionBtn: {
+    marginHorizontal: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 6,
+    borderWidth: 2,
+    minWidth: 80,
+  },
+  dateOptionBtnActive: {
+    backgroundColor: '#19aaff',
+    borderColor: '#19aaff',
+  },
+  dateOptionBtnInactive: {
+    backgroundColor: '#f0f0f0',
+    borderColor: '#ccc',
+  },
+  dateOptionTextActive: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  dateOptionTextInactive: {
+    color: '#333',
+    fontWeight: 'bold',
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  adBanner: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  completedBadge: {
+    color: '#4CAF50',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  completedText: {
+    color: '#2E7D32', // Dark green text
+    fontWeight: 'bold',
+  },
+  completedIndicator: {
+    color: '#4CAF50',
+    fontSize: 11,
+    fontWeight: 'bold',
+    marginTop: 2,
   },
 });
