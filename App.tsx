@@ -16,7 +16,9 @@ function TabNavigator() {
     <Tab.Navigator
       screenOptions={{
         headerTitleStyle: {
-          fontSize: 18, // Increased font size by 2 points from default 16
+          fontSize: 20, // Change this value to make it bigger (currently 18)
+          fontWeight: 'bold', // You can also add font weight
+          color: '#333', // Custom color
         },
       }}
     >
