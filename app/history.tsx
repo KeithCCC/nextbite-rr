@@ -1,21 +1,39 @@
-import React from 'react';
-import { View, Text, FlatList, StyleSheet, Button } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, Modal, Alert } from 'react-native';
 import { useNBStore } from '../store/store';
 import MilestoneTimeline from './components/MilestoneTimeline';
 import { t } from './locales';
 
+const LANGUAGES = [
+  { code: 'en', label: 'English', flag: '🇺🇸' },
+  { code: 'ja', label: '日本語', flag: '🇯🇵' },
+  // You can easily add more languages here:
+  // { code: 'es', label: 'Español', flag: '🇪🇸' },
+  // { code: 'fr', label: 'Français', flag: '🇫🇷' },
+];
+
 export default function HistoryScreen() {
   const { history, lang, setLang } = useNBStore();
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
+
+  const currentLanguage = LANGUAGES.find(l => l.code === lang);
+
   return (
     <View style={styles.container}>
       <Text style={{ fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>
         {t(lang, 'history.title')}
       </Text>
-      <View style={styles.row}>
-        <Button title={t('en', 'common.en')} onPress={() => setLang('en')} />
-        <View style={{ width: 8 }} />
-        <Button title={t('ja', 'common.ja')} onPress={() => setLang('ja')} />
-      </View>
+
+      {/* Language selector button */}
+      <TouchableOpacity 
+        style={styles.languageButton}
+        onPress={() => setShowLanguageModal(true)}
+      >
+        <Text style={styles.languageButtonText}>
+          {currentLanguage?.flag} {currentLanguage?.label} ▼
+        </Text>
+      </TouchableOpacity>
+
       <FlatList
         data={history}
         keyExtractor={(item) => `${item.startAt}-${item.endAt ?? 'running'}`}
@@ -30,21 +48,112 @@ export default function HistoryScreen() {
             <Text style={{ marginTop: 8, fontWeight: '700' }}>
               {t(lang, 'history.timelineResult')}:
             </Text>
-            <MilestoneTimeline 
-              startAt={item.startAt} 
-              targetHours={item.targetHours} 
-              now={item.endAt} 
-            />
+            <MilestoneTimeline startAt={item.startAt} targetHours={item.targetHours ?? 16} now={item.endAt ?? Date.now()} />
           </View>
         )}
         ListEmptyComponent={<Text>{t(lang, 'common.noHistory')}</Text>}
       />
+
+      {/* Language selection modal */}
+      <Modal
+        visible={showLanguageModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowLanguageModal(false)}
+      >
+        <TouchableOpacity 
+          style={styles.modalOverlay}
+          onPress={() => setShowLanguageModal(false)}
+        >
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Select Language</Text>
+            {LANGUAGES.map((language) => (
+              <TouchableOpacity
+                key={language.code}
+                style={[
+                  styles.languageOption,
+                  lang === language.code && styles.selectedLanguageOption
+                ]}
+                onPress={() => {
+                  setLang(language.code as 'en' | 'ja');
+                  setShowLanguageModal(false);
+                }}
+              >
+                <Text style={[
+                  styles.languageOptionText,
+                  lang === language.code && styles.selectedLanguageOptionText
+                ]}>
+                  {language.flag} {language.label}
+                </Text>
+                {lang === language.code && (
+                  <Text style={styles.checkmark}>✓</Text>
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
-  row: { flexDirection: 'row', marginBottom: 12 },
   card: { padding: 12, borderWidth: 1, borderColor: '#ddd', borderRadius: 8, marginBottom: 8 },
+  languageButton: {
+    alignSelf: 'flex-end',
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+    marginBottom: 12,
+  },
+  languageButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 12,
+    padding: 20,
+    minWidth: 200,
+    maxWidth: 300,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  languageOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+  },
+  selectedLanguageOption: {
+    backgroundColor: '#E3F2FD',
+  },
+  languageOptionText: {
+    fontSize: 16,
+    color: '#333',
+  },
+  selectedLanguageOptionText: {
+    color: '#007AFF',
+    fontWeight: '600',
+  },
+  checkmark: {
+    color: '#007AFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
