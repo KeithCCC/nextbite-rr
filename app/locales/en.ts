@@ -5,8 +5,11 @@ export default {
   "timer": {
     "title": "Timer",
     "intermittentFasting": "Intermittent Fasting",
+    "fasting": "Fasting",
     "timeLeft": "Time left",
+    "tapToEdit": "Tap to edit",
     "start": "Start",
+    "change": "Change",
     "plannedEnd": "Planned End",
     "completed": "COMPLETED",
     "goalReached": "Goal Reached!",

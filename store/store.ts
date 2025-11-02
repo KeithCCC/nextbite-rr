@@ -25,6 +25,7 @@ export interface NextbiteState {
   setLang: (lang: string) => void;
   setPreset: (p: FastPreset) => void;
   start: (startAt?: number) => void;
+  setStartAt: (startAt: number) => void; // absolute set
   updateStart: (offsetMinutes: number) => void; // quick offset
   stop: (aborted?: boolean) => void;
   reconcileOnResume: () => void; // auto-complete and TZ/DST
@@ -64,8 +65,10 @@ export const useNBStore = create<NextbiteState>()(
       },
   start: (startAt?: number) => {
         const s = get();
-        const start = typeof startAt === 'number' ? startAt : Date.now();
-        const clamped = clampBackdate(start);
+        // Prevent future start times; interpret as "start now" if a future timestamp is passed
+        const requested = typeof startAt === 'number' ? startAt : Date.now();
+        const noFuture = Math.min(requested, Date.now());
+        const clamped = clampBackdate(noFuture);
         const plannedEndAt = clamped + ms(s.preset);
         const current: FastSession = {
           id: uuid(),
@@ -75,6 +78,14 @@ export const useNBStore = create<NextbiteState>()(
           status: 'running',
         };
         set({ current });
+      },
+  setStartAt: (newStartAt: number) => {
+        const s = get();
+        if (!s.current) return;
+        const noFuture = Math.min(newStartAt, Date.now());
+        const startAt = clampBackdate(noFuture);
+        const plannedEndAt = startAt + ms(s.current.targetHours);
+        set({ current: { ...s.current, startAt, plannedEndAt } });
       },
   updateStart: (offsetMinutes: number) => {
         const s = get();

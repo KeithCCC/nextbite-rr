@@ -49,6 +49,7 @@ export default function MilestoneTimeline({
 }) {
   const current = now ?? Date.now();
   const { lang } = useNBStore();
+  const currentLang = (lang || 'en') as 'en' | 'ja';
 
   const handleInfoPress = () => {
     console.log('Info pressed');
@@ -75,11 +76,11 @@ export default function MilestoneTimeline({
                 <View style={styles.meta}>
                   <View style={styles.labelRow}>
                     <Text style={[styles.label, (isCurrent || passed) && styles.labelActive]}>
-                      {t(lang, `milestone.${m.key}`)}
+                                            {t(currentLang, `milestone.${m.key}`)}
                     </Text>
                     {showMessages && (
                       <Text style={styles.encouragement}>
-                        {t(lang, `milestone.${m.key}Message`)}
+                        {t(currentLang, `milestone.${m.key}Message`)}
                       </Text>
                     )}
                   </View>
@@ -112,25 +113,32 @@ export default function MilestoneTimeline({
 
 const styles = StyleSheet.create({
   container: { 
-    marginVertical: 12, 
-    paddingHorizontal: 8 
+    marginVertical: 2, 
+    paddingHorizontal: 2 
   },
   timelineContainer: {
     flexDirection: 'row',
-    alignItems: 'stretch',
+    alignItems: 'flex-start',
+    position: 'relative',
   },
   milestoneList: {
     flex: 1,
+    paddingRight: '22%',
   },
   row: { 
     flexDirection: 'row', 
-    alignItems: 'center', 
-    marginVertical: 6 
+    alignItems: 'flex-start', 
+    marginVertical: 4,
+    paddingVertical: 0,
   },
   icon: { 
     width: 28, 
     textAlign: 'center', 
-    fontSize: 16 
+    fontSize: 14,
+    lineHeight: 14,
+    paddingTop: 0,
+    marginTop: 0,
+    height: 14,
   },
   iconActive: { 
     opacity: 1 
@@ -139,17 +147,25 @@ const styles = StyleSheet.create({
     opacity: 0.45 
   },
   meta: { 
-    marginLeft: 8 
+    marginLeft: 8,
+    flex: 1,
+    justifyContent: 'flex-start',
+    paddingTop: 0,
+    marginTop: 0,
   },
   labelRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexWrap: 'wrap',
   },
   label: { 
     fontSize: 14, 
     color: '#333',
     marginRight: 8,
+    lineHeight: 14,
+    paddingTop: 0,
+    marginTop: 0,
+    textAlignVertical: 'top',
   },
   labelActive: { 
     fontWeight: '700' 
@@ -158,26 +174,32 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#FF6B6B',
     fontStyle: 'italic',
+    lineHeight: 16,
   },
   time: { 
     fontSize: 12, 
     color: '#666',
-    marginTop: 2,
+    marginTop: 1,
+    lineHeight: 14,
   },
   infoRegion: {
-    marginLeft: 12,
-    justifyContent: 'center',
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    justifyContent: 'flex-start',
     alignItems: 'center',
+    width: '20%',
+    height: '100%',
   },
   infoButton: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    width: 60,
+    width: '100%',
+    height: '100%',
   },
   infoIcon: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 60,
+    width: '85%',
+    height: '95%',
+    resizeMode: 'contain',
   },
 });

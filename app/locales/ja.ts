@@ -5,8 +5,11 @@ export default {
   "timer": {
     "title": "タイマー",
     "intermittentFasting": "断続的断食",
+    "fasting": "断食中",
     "timeLeft": "残り時間",
+    "tapToEdit": "タップして編集",
     "start": "開始",
+    "change": "変更",
     "plannedEnd": "予定終了",
     "completed": "完了",
     "goalReached": "目標達成！",

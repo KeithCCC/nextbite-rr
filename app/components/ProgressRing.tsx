@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 export default function ProgressRing({
   progress = 0,
-  radius = 80,
-  stroke = 10,
-  trackColor = '#eee',
+  radius = 120,
+  stroke = 12,
+  trackColor = '#f0f0f0',
   progressColor = '#4CAF50',
   centerLabel,
 }: {
@@ -26,6 +26,15 @@ export default function ProgressRing({
   return (
     <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <Stop offset="0%" stopColor="#66BB6A" stopOpacity="1" />
+            <Stop offset="50%" stopColor="#4CAF50" stopOpacity="1" />
+            <Stop offset="100%" stopColor="#43A047" stopOpacity="1" />
+          </LinearGradient>
+        </Defs>
+        
+        {/* Background track with subtle shadow effect */}
         <Circle
           cx={center}
           cy={center}
@@ -33,12 +42,15 @@ export default function ProgressRing({
           stroke={trackColor}
           strokeWidth={stroke}
           fill="none"
+          opacity={0.3}
         />
+        
+        {/* Progress ring with gradient */}
         <Circle
           cx={center}
           cy={center}
           r={radius - stroke / 2}
-          stroke={progressColor}
+          stroke="url(#progressGradient)"
           strokeWidth={stroke}
           fill="none"
           strokeLinecap="round"
@@ -48,9 +60,23 @@ export default function ProgressRing({
           origin={`${center}, ${center}`}
         />
       </Svg>
-      {centerLabel}
+      
+      {/* Center content with better positioning */}
+      <View style={styles.centerContent}>
+        {centerLabel}
+      </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  centerContent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
