@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { t } from '../locales';
+import { t, type Lang } from '../locales';
 import { useNBStore } from '../../store/store';
 
 type Milestone = {
@@ -49,7 +49,7 @@ export default function MilestoneTimeline({
 }) {
   const current = now ?? Date.now();
   const { lang } = useNBStore();
-  const currentLang = (lang || 'en') as 'en' | 'ja';
+  const currentLang = ((lang || 'en') as Lang);
 
   const handleInfoPress = () => {
     console.log('Info pressed');

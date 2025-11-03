@@ -4,6 +4,7 @@ export default {
   },
   "timer": {
     "title": "Timer",
+    "startTime": "Start time",
     "intermittentFasting": "Intermittent Fasting",
     "fasting": "Fasting",
     "timeLeft": "Time left",
@@ -27,7 +28,9 @@ export default {
     "twoDaysAgo": "2 days ago",
     "confirmStart": "CONFIRM START",
     "updateStart": "UPDATE START",
-    "cancel": "CANCEL"
+    "cancel": "CANCEL",
+    "timeLabel": "Time:",
+    "durationLabel": "Duration:"
   },
   "history": {
     "title": "History",

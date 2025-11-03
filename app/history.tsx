@@ -3,14 +3,15 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, Modal, Alert } from
 import { useNBStore } from '../store/store';
 import MilestoneTimeline from './components/MilestoneTimeline';
 import { AdBanner } from './components/AdBanner';
-import { t } from './locales';
+import { t, type Lang } from './locales';
 
 const LANGUAGES = [
-  { code: 'en', label: 'English', flag: '🇺🇸' },
-  { code: 'ja', label: '日本語', flag: '🇯🇵' },
-  // You can easily add more languages here:
-  // { code: 'es', label: 'Español', flag: '🇪🇸' },
-  // { code: 'fr', label: 'Français', flag: '🇫🇷' },
+  { code: 'en', label: 'English' },
+  { code: 'ja', label: 'Japanese' },
+  { code: 'es', label: 'Spanish' },
+  { code: 'zh-CN', label: 'Chinese (Simplified)' },
+  { code: 'zh-TW', label: 'Chinese (Traditional)' },
+  { code: 'ko', label: 'Korean' },
 ];
 
 export default function HistoryScreen() {
@@ -31,7 +32,7 @@ export default function HistoryScreen() {
         onPress={() => setShowLanguageModal(true)}
       >
         <Text style={styles.languageButtonText}>
-          {currentLanguage?.flag} {currentLanguage?.label} ▼
+          {currentLanguage?.label ?? 'Language'}
         </Text>
       </TouchableOpacity>
 
@@ -41,10 +42,10 @@ export default function HistoryScreen() {
         renderItem={({ item }: { item: any }) => (
           <View style={styles.card}>
             <Text>
-              {t(lang, 'history.start')}: {new Date(item.startAt).toLocaleString()} → {t(lang, 'history.end')}: {item.endAt ? new Date(item.endAt).toLocaleString() : '--'}
+              {t(lang, 'history.start')}: {new Date(item.startAt).toLocaleString()} · {t(lang, 'history.end')}: {item.endAt ? new Date(item.endAt).toLocaleString() : '--'}
             </Text>
             <Text>
-              {item.success ? '○' : '×'} | {item.durationMin ?? '-'} {t(lang, 'history.min')}
+              {item.success ? '✓' : '✗'} | {item.durationMin ?? '-'} {t(lang, 'history.min')}
             </Text>
             <Text style={{ marginTop: 8, fontWeight: '700' }}>
               {t(lang, 'history.timelineResult')}:
@@ -76,7 +77,7 @@ export default function HistoryScreen() {
                   lang === language.code && styles.selectedLanguageOption
                 ]}
                 onPress={() => {
-                  setLang(language.code as 'en' | 'ja');
+                  setLang(language.code);
                   setShowLanguageModal(false);
                 }}
               >
@@ -84,11 +85,9 @@ export default function HistoryScreen() {
                   styles.languageOptionText,
                   lang === language.code && styles.selectedLanguageOptionText
                 ]}>
-                  {language.flag} {language.label}
+                  {language.label}
                 </Text>
-                {lang === language.code && (
-                  <Text style={styles.checkmark}>✓</Text>
-                )}
+                
               </TouchableOpacity>
             ))}
           </View>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNBStore } from '../../store/store';
-import { t } from '../locales';
+import { t, type Lang } from '../locales';
 
 type Milestone = { key: string; offsetHours: number };
 
@@ -39,7 +39,7 @@ export default function StageCards({
   onlyKey?: string;
 }) {
   const { lang } = useNBStore();
-  const currentLang = (lang || 'en') as 'en' | 'ja';
+  const currentLang = ((lang || 'en') as Lang);
 
   // Show only milestones already reached (past), but always include the first (offset 0)
   let visibleMilestones = MILESTONES.filter((m) => {

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export type FastPreset = 12 | 14 | 16 | 18;
+export type FastPreset = number; // hours (allow 1..24)
 export type FastStatus = 'idle' | 'running' | 'completed' | 'aborted';
 
 export interface FastSession {
