@@ -28,7 +28,8 @@ export default {
     twoDaysAgo: '이틀 전',
     confirmStart: '시작 확인',
     updateStart: '시작 업데이트',
-    cancel: '취소'
+    cancel: '취소',
+    elapsed: '경과 시간'
   },
   history: {
     title: '기록',

@@ -30,7 +30,8 @@ export default {
     "updateStart": "開始を更新",
     "cancel": "キャンセル",
     "timeLabel": "時間：",
-    "durationLabel": "継続時間："
+    "durationLabel": "継続時間：",
+    "elapsed": "経過"
   },
   "history": {
     "title": "履歴",

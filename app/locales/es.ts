@@ -30,7 +30,8 @@ export default {
     "updateStart": "Actualizar inicio",
     "cancel": "Cancelar",
     "timeLabel": "Hora:",
-    "durationLabel": "Duración:"
+    "durationLabel": "Duración:",
+    "elapsed": "Transcurrido"
   },
   "history": {
     "title": "Historial",

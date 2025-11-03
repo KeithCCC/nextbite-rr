@@ -28,7 +28,8 @@ export default {
     twoDaysAgo: '前天',
     confirmStart: '确认开始',
     updateStart: '更新开始',
-    cancel: '取消'
+    cancel: '取消',
+    elapsed: '经过'
   },
   history: {
     title: '历史',

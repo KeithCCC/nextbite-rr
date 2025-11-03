@@ -30,7 +30,8 @@ export default {
     "updateStart": "UPDATE START",
     "cancel": "CANCEL",
     "timeLabel": "Time:",
-    "durationLabel": "Duration:"
+    "durationLabel": "Duration:",
+    "elapsed": "Elapsed"
   },
   "history": {
     "title": "History",

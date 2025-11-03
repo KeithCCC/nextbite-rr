@@ -7,11 +7,11 @@ import { t, type Lang } from './locales';
 
 const LANGUAGES: Array<{ code: Lang; label: string }> = [
   { code: 'en', label: 'English' },
-  { code: 'ja', label: 'Japanese' },
-  { code: 'es', label: 'Spanish' },
-  { code: 'zh-CN', label: 'Chinese (Simplified)' },
-  { code: 'zh-TW', label: 'Chinese (Traditional)' },
-  { code: 'ko', label: 'Korean' },
+  { code: 'ja', label: '日本語' },
+  { code: 'es', label: 'Español' },
+  { code: 'zh-CN', label: '简体中文' },
+  { code: 'zh-TW', label: '繁體中文' },
+  { code: 'ko', label: '한국어' },
 ];
 
 export default function HistoryScreen() {

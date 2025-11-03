@@ -127,6 +127,12 @@ export default function TimerScreen() {
     return now >= current.plannedEndAt;
   }, [current?.plannedEndAt, now]);
 
+  // Elapsed time since start
+  const elapsed = useMemo(() => {
+    if (!current?.startAt) return 0;
+    return Math.max(0, now - current.startAt);
+  }, [current?.startAt, now]);
+
   const handleStartFasting = () => {
     const nowDate = new Date();
     let hour24: number;
@@ -324,18 +330,23 @@ export default function TimerScreen() {
             )}
           </View>
           <View style={styles.rightRingCol}>
-            <ProgressRing
-              progress={progress}
-              radius={110}
-              stroke={18}
-              centerLabel={
-                <View style={styles.ringCenterContent}>
-                  <Text style={styles.remainingTimeValue}>
-                    {formatHMS(remaining)}
-                  </Text>
-                </View>
-              }
-            />
+        <ProgressRing
+          progress={progress}
+          radius={110}
+          stroke={18}
+          centerLabel={
+            <View style={styles.ringCenterContent}>
+              <Text style={styles.remainingTimeValue}>
+                {formatHMS(remaining)}
+              </Text>
+              {current?.startAt ? (
+                <Text style={styles.elapsedTimeValue}>
+                  {t(currentLang, 'timer.elapsed')}: {formatHMS(elapsed)}
+                </Text>
+              ) : null}
+            </View>
+          }
+        />
           </View>
         </View>
       </View>
@@ -1276,6 +1287,12 @@ const styles = StyleSheet.create({
   ringSection: {
     alignItems: 'stretch',
     marginVertical: 8,
+  },
+  elapsedTimeValue: {
+    marginTop: 2,
+    fontSize: 12,
+    color: '#666',
+    textAlign: 'center',
   },
   ringSectionRow: {
     flexDirection: 'row',

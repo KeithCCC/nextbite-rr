@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+import Constants from 'expo-constants';
 
-// Ad Unit ID configuration
-const adUnitId = __DEV__ 
-  ? TestIds.BANNER 
+// Ad Unit ID configuration (toggle via app.json -> expo.extra.ads.useTestIds)
+const useTest = (Constants as any)?.expoConfig?.extra?.ads?.useTestIds === true;
+const adUnitId = useTest
+  ? TestIds.BANNER
   : 'ca-app-pub-YOUR-ACTUAL-AD-UNIT-ID/YYYYYYYYYY';
 
 interface AdBannerProps {

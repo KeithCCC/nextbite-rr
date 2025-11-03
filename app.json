@@ -40,6 +40,9 @@
     "extra": {
       "eas": {
         "projectId": "25b12af5-9b64-4ebc-8351-44a9b0ed87a8"
+      },
+      "ads": {
+        "useTestIds": true
       }
     }
   }
