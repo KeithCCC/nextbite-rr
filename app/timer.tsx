@@ -313,28 +313,31 @@ export default function TimerScreen() {
       {/* Progress Ring with remaining time in center */}
 
       <View style={styles.ringSection}>
-
-        <ProgressRing
-          progress={progress}
-          radius={110}
-          stroke={18}
-          centerLabel={
-            <View style={styles.ringCenterContent}>
-              <Text style={styles.remainingTimeValue}>
-                {formatHMS(remaining)}
+        {/* Header label above hours + ring */}
+        <Text style={styles.fastingHeaderText}>{t(currentLang, 'timer.fasting')}</Text>
+        <View style={styles.ringSectionRow}>
+          <View style={styles.leftInfoCol}>
+            {current && (
+              <Text style={styles.fastingTimeText}>
+                {current.targetHours ?? preset}hr
               </Text>
-            </View>
-          }
-        />
-        {/* Large fasting time overlay in upper left */}
-        {current && (
-          <View style={styles.fastingTimeOverlay}>
-            <Text style={styles.fastingTimeText}>
-              {current.targetHours ?? preset}hr
-            </Text>
+            )}
           </View>
-        )}
-
+          <View style={styles.rightRingCol}>
+            <ProgressRing
+              progress={progress}
+              radius={110}
+              stroke={18}
+              centerLabel={
+                <View style={styles.ringCenterContent}>
+                  <Text style={styles.remainingTimeValue}>
+                    {formatHMS(remaining)}
+                  </Text>
+                </View>
+              }
+            />
+          </View>
+        </View>
       </View>
       {/* Start/End time cards */}
       <View style={styles.timeCardsRow}>
@@ -410,102 +413,62 @@ export default function TimerScreen() {
 
       </TouchableOpacity >
 
-      {/* Message position controls (Prev only here) */}
-      {
+      {/* Removed Prev/Next controls; message card is scrollable below */}
+
+      {/* Single stage card with left/right icon navigation and scrollable content */}
+      {current?.startAt && (
         (() => {
           const idx = selectedStage && visibleKeys.length ? visibleKeys.indexOf(selectedStage) : -1;
           const prevDisabled = idx <= 0;
+          const nextDisabled = !(idx >= 0 && idx < visibleKeys.length - 1);
           return (
-            <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 4 }}>
+            <View style={styles.timelineRow}>
               <TouchableOpacity
+                accessibilityLabel="Previous message"
                 disabled={prevDisabled}
                 onPress={() => {
                   if (prevDisabled) return;
                   const i = visibleKeys.indexOf(selectedStage as string);
                   if (i > 0) setSelectedStage(visibleKeys[i - 1]);
                 }}
-                style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6, borderWidth: 1, borderColor: prevDisabled ? '#ddd' : '#ccc', backgroundColor: prevDisabled ? '#eee' : '#f7f7f7', marginRight: 8 }}
+                style={[styles.navIconButton, styles.navIconLeft, prevDisabled && styles.navIconButtonDisabled]}
               >
-                <Text style={{ fontSize: 12, fontWeight: 'bold', color: prevDisabled ? '#aaa' : '#333' }}>▲ Prev</Text>
+                <Text style={[styles.navIconText, prevDisabled && styles.navIconTextDisabled]}>▲</Text>
+              </TouchableOpacity>
+
+              <ScrollView
+                style={[styles.timelineBottomSection, { flex: 1 }]}
+                showsVerticalScrollIndicator={false}
+                bounces={false}
+              >
+                <StageCards
+                  startAt={current.startAt}
+                  now={now}
+                  selectedKey={selectedStage}
+                  onSelect={setSelectedStage}
+                  showMessages={true}
+                  messagePosition={'below'}
+                  showSingleMessage={true}
+                  onlyKey={selectedStage}
+                />
+              </ScrollView>
+
+              <TouchableOpacity
+                accessibilityLabel="Next message"
+                disabled={nextDisabled}
+                onPress={() => {
+                  if (nextDisabled) return;
+                  const i = visibleKeys.indexOf(selectedStage as string);
+                  if (i >= 0 && i < visibleKeys.length - 1) setSelectedStage(visibleKeys[i + 1]);
+                }}
+                style={[styles.navIconButton, styles.navIconRight, nextDisabled && styles.navIconButtonDisabled]}
+              >
+                <Text style={[styles.navIconText, nextDisabled && styles.navIconTextDisabled]}>▼</Text>
               </TouchableOpacity>
             </View>
           );
         })()
-      }
-
-      {/* Single stage card with navigation and new-stage hint */}
-
-      {
-        current?.startAt && (
-
-          < ScrollView
-
-            style={styles.timelineBottomSection}
-
-            showsVerticalScrollIndicator={false}
-
-            bounces={false}
-
-          >
-
-            < StageCards
-
-              startAt={current.startAt}
-
-              now={now}
-
-              selectedKey={selectedStage}
-
-              onSelect={setSelectedStage}
-
-              showMessages={true}
-
-              messagePosition={'below'}
-
-              showSingleMessage={true}
-
-              onlyKey={selectedStage}
-
-            />
-
-            {
-              (() => {
-                const latest = visibleKeys.length ? visibleKeys[visibleKeys.length - 1] : undefined;
-                const hasNewer = latest && selectedStage && latest !== selectedStage;
-                if (!hasNewer) return null;
-                return (
-                  <View style={{ alignItems: 'center', marginTop: 6 }}>
-                    <Text style={{ fontSize: 18, color: '#19aaff' }}>▼</Text>
-                  </View>
-                );
-              })()
-            }
-            {
-              (() => {
-                const idx = selectedStage && visibleKeys.length ? visibleKeys.indexOf(selectedStage) : -1;
-                const nextDisabled = !(idx >= 0 && idx < visibleKeys.length - 1);
-                return (
-                  <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 8 }}>
-                    <TouchableOpacity
-                      disabled={nextDisabled}
-                      onPress={() => {
-                        if (nextDisabled) return;
-                        const i = visibleKeys.indexOf(selectedStage as string);
-                        if (i >= 0 && i < visibleKeys.length - 1) setSelectedStage(visibleKeys[i + 1]);
-                      }}
-                      style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, borderWidth: 1, borderColor: nextDisabled ? '#ddd' : '#ccc', backgroundColor: nextDisabled ? '#eee' : '#f7f7f7' }}
-                    >
-                      <Text style={{ fontSize: 12, fontWeight: 'bold', color: nextDisabled ? '#aaa' : '#333' }}>Next ▼</Text>
-                    </TouchableOpacity>
-                  </View>
-                );
-              })()
-            }
-
-          </ScrollView >
-
-        )
-      }
+      )}
 
       {/* Floating Modal for Time Picker */}
 
@@ -1311,11 +1274,32 @@ const styles = StyleSheet.create({
   // New layout styles for single vertical column
 
   ringSection: {
-
-    alignItems: 'center',
-
+    alignItems: 'stretch',
     marginVertical: 8,
-
+  },
+  ringSectionRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    width: '100%',
+    paddingHorizontal: 8,
+  },
+  fastingHeaderText: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#FD6C3A',
+    marginLeft: 8,
+    marginBottom: 2,
+  },
+  leftInfoCol: {
+    flex: 3,
+    paddingLeft: 8,
+    paddingTop: 6,
+    justifyContent: 'flex-start',
+  },
+  rightRingCol: {
+    flex: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   timelineBottomSection: {
@@ -1338,6 +1322,11 @@ const styles = StyleSheet.create({
 
     minHeight: 150, // Ensure minimum visible height
 
+  },
+  timelineRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    paddingHorizontal: 4,
   },
 
   timeCardsRow: {
@@ -1482,6 +1471,45 @@ const styles = StyleSheet.create({
 
     textShadowRadius: 3,
 
+  },
+
+  navIconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    backgroundColor: '#f7f7f7',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    marginHorizontal: 4,
+  },
+  navIconLeft: {
+    marginRight: 6,
+  },
+  navIconRight: {
+    marginLeft: 6,
+  },
+  navIconText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  navIconButtonDisabled: {
+    backgroundColor: '#eee',
+    borderColor: '#ddd',
+  },
+  navIconTextDisabled: {
+    color: '#aaa',
+  },
+  fastingSubLabel: {
+    fontSize: 32,
+    color: '#FD6C3A',
+    marginTop: 0,
+    fontWeight: 'bold',
+    alignSelf: 'flex-start',
+    marginLeft: 0,
   },
 
 });

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, Modal, Alert } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { useNBStore } from '../store/store';
 import MilestoneTimeline from './components/MilestoneTimeline';
 import { AdBanner } from './components/AdBanner';
 import { t, type Lang } from './locales';
 
-const LANGUAGES = [
+const LANGUAGES: Array<{ code: Lang; label: string }> = [
   { code: 'en', label: 'English' },
   { code: 'ja', label: 'Japanese' },
   { code: 'es', label: 'Spanish' },
@@ -18,103 +18,156 @@ export default function HistoryScreen() {
   const { history, lang, setLang } = useNBStore();
   const [showLanguageModal, setShowLanguageModal] = useState(false);
 
-  const currentLanguage = LANGUAGES.find(l => l.code === lang);
+  const activeLang = normalizeLang(lang);
+  const currentLanguage = LANGUAGES.find((language) => language.code === activeLang);
+
+  const sessions = useMemo(() => {
+    return [...history].sort((a, b) => (b.startAt ?? 0) - (a.startAt ?? 0));
+  }, [history]);
 
   return (
     <View style={styles.container}>
-      <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 6 }}>
-        {t(lang, 'history.title')}
-      </Text>
-
-      {/* Language selector button */}
-      <TouchableOpacity 
-        style={styles.languageButton}
-        onPress={() => setShowLanguageModal(true)}
-      >
-        <Text style={styles.languageButtonText}>
-          {currentLanguage?.label ?? 'Language'}
-        </Text>
-      </TouchableOpacity>
+      <View style={styles.header}>
+        <Text style={styles.title}>{t(activeLang, 'history.title')}</Text>
+        <TouchableOpacity style={styles.languageButton} onPress={() => setShowLanguageModal(true)}>
+          <Text style={styles.languageButtonText}>
+            {currentLanguage?.label ?? t(activeLang, 'history.selectLanguage')}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       <FlatList
-        data={history}
-        keyExtractor={(item) => `${item.startAt}-${item.endAt ?? 'running'}`}
-        renderItem={({ item }: { item: any }) => (
+        data={sessions}
+        keyExtractor={(item) => (item.id ? String(item.id) : String(item.startAt))}
+        contentContainerStyle={sessions.length === 0 && styles.emptyListContent}
+        ListEmptyComponent={<Text style={styles.emptyText}>{t(activeLang, 'common.noHistory')}</Text>}
+        renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text>
-              {t(lang, 'history.start')}: {new Date(item.startAt).toLocaleString()} · {t(lang, 'history.end')}: {item.endAt ? new Date(item.endAt).toLocaleString() : '--'}
+            <Text style={styles.cardTitle}>
+              {t(activeLang, 'history.start')}: {new Date(item.startAt).toLocaleString()}
             </Text>
-            <Text>
-              {item.success ? '✓' : '✗'} | {item.durationMin ?? '-'} {t(lang, 'history.min')}
+            <Text style={styles.cardSubtitle}>
+              {t(activeLang, 'history.end')}:{' '}
+              {item.endAt ? new Date(item.endAt).toLocaleString() : '--'}
             </Text>
-            <Text style={{ marginTop: 8, fontWeight: '700' }}>
-              {t(lang, 'history.timelineResult')}:
+            <Text style={styles.cardMeta}>
+              {item.success ? '✓' : '✗'} · {item.durationMin ?? '-'} {t(activeLang, 'history.min')}
             </Text>
-            <MilestoneTimeline startAt={item.startAt} targetHours={item.targetHours ?? 16} now={item.endAt ?? Date.now()} />
+            <Text style={styles.timelineLabel}>{t(activeLang, 'history.timelineResult')}:</Text>
+            <MilestoneTimeline
+              startAt={item.startAt}
+              targetHours={item.targetHours ?? 16}
+              now={item.endAt ?? Date.now()}
+            />
           </View>
         )}
-        ListEmptyComponent={<Text>{t(lang, 'common.noHistory')}</Text>}
       />
 
-      {/* Language selection modal */}
       <Modal
         visible={showLanguageModal}
-        transparent={true}
+        transparent
         animationType="fade"
         onRequestClose={() => setShowLanguageModal(false)}
       >
-        <TouchableOpacity 
-          style={styles.modalOverlay}
-          onPress={() => setShowLanguageModal(false)}
-        >
+        <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Select Language</Text>
+            <Text style={styles.modalTitle}>{t(activeLang, 'history.selectLanguage')}</Text>
             {LANGUAGES.map((language) => (
               <TouchableOpacity
                 key={language.code}
                 style={[
                   styles.languageOption,
-                  lang === language.code && styles.selectedLanguageOption
+                  activeLang === language.code && styles.selectedLanguageOption,
                 ]}
                 onPress={() => {
                   setLang(language.code);
                   setShowLanguageModal(false);
                 }}
               >
-                <Text style={[
-                  styles.languageOptionText,
-                  lang === language.code && styles.selectedLanguageOptionText
-                ]}>
+                <Text
+                  style={[
+                    styles.languageOptionText,
+                    activeLang === language.code && styles.selectedLanguageOptionText,
+                  ]}
+                >
                   {language.label}
                 </Text>
-                
+                {activeLang === language.code && <Text style={styles.checkmark}>✓</Text>}
               </TouchableOpacity>
             ))}
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
 
-      {/* Ad Banner at bottom */}
       <AdBanner style={styles.adBanner} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 12, paddingBottom: 60 },
-  card: { padding: 8, borderWidth: 1, borderColor: '#ddd', borderRadius: 6, marginBottom: 6 },
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+    paddingTop: 24,
+    paddingHorizontal: 16,
+    paddingBottom: 80,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
   languageButton: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 4,
-    marginBottom: 8,
+    backgroundColor: '#1E88E5',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
   },
   languageButtonText: {
     color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  card: {
+    backgroundColor: '#F8F9FA',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
+  },
+  cardTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  cardSubtitle: {
+    fontSize: 13,
+    color: '#555',
+    marginBottom: 4,
+  },
+  cardMeta: {
+    fontSize: 13,
+    color: '#333',
+    marginBottom: 8,
+  },
+  timelineLabel: {
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  emptyListContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#777',
   },
   modalOverlay: {
     flex: 1,
@@ -126,8 +179,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 12,
     padding: 20,
-    minWidth: 200,
+    minWidth: 220,
     maxWidth: 300,
+    width: '80%',
   },
   modalTitle: {
     fontSize: 18,
@@ -166,3 +220,10 @@ const styles = StyleSheet.create({
     right: 0,
   },
 });
+
+function normalizeLang(lang: string | undefined): Lang {
+  if (!lang) return 'en';
+  const validLangs: Lang[] = ['en', 'ja', 'es', 'zh-CN', 'zh-TW', 'ko'];
+  return validLangs.includes(lang as Lang) ? (lang as Lang) : 'en';
+}
+

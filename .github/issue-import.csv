@@ -1,0 +1,141 @@
+Title,Body,Labels
+"Tracking: Google Play Release v1.0","Master tracking issue for the Play Store release.
+
+Checklist:
+- [ ] Confirm build stack and environment
+- [ ] Define app identity and versioning
+- [ ] Configure Android icons and splash
+- [ ] Audit and minimize Android permissions
+- [ ] Implement ads and consent compliance
+- [ ] Add Privacy Policy (hosted)
+- [ ] Configure signing credentials and Play App Signing
+- [ ] Build Android release AAB
+- [ ] Test release build on devices
+- [ ] Prepare store listing assets and localizations
+- [ ] Complete Play Console forms
+- [ ] Upload to Internal testing and distribute
+- [ ] Resolve Pre-launch report issues
+- [ ] Staged production rollout and monitoring
+","release,android,play-store"
+"Confirm build stack and environment","Decide Expo (EAS) vs bare React Native and document the build path. Verify Node, Java/Android SDK, Gradle, and (if Expo) EAS CLI versions. Identify where config lives (app.config/app.json vs android/).
+
+Decision: Expo (Managed) vs Bare React Native
+Pros (Expo):
+- Faster setup, consistent tooling, OTA updates via expo-updates.
+- EAS cloud builds, Hermes by default, config plugins cover many SDKs.
+Cons (Expo):
+- Slightly larger binary; some advanced native features may need plugins/prebuild.
+- Deep native debugging requires custom dev client.
+
+Pros (Bare):
+- Full native control for any SDK/OS integration.
+- Potentially leaner binary; local CI flexibility.
+Cons (Bare):
+- Higher maintenance of Gradle/Xcode/native layers; slower upgrades.
+- No built-in OTA (must add CodePush or expo-updates manually).
+
+Acceptance:
+- [ ] Stack choice documented
+- [ ] Build prerequisites verified
+- [ ] Build path checklist chosen (Expo or Bare)
+","decision,infra,android"
+"Define app identity and versioning","Choose final Android applicationId (e.g., com.company.nextbite) and app display name. Set versioning policy (versionName, versionCode). Update config: Expo (android.package, versionCode) or Gradle.
+
+Acceptance:
+- [ ] Package name finalized and updated
+- [ ] versionCode/versionName set
+- [ ] App name confirmed
+","config,android"
+"Configure Android icons and splash","Provide adaptive icon assets and splash screen. Wire in config and verify on devices for light/dark modes and proper background color.
+
+Acceptance:
+- [ ] Adaptive icon set
+- [ ] Splash screen configured
+- [ ] Verified on device/emulator
+","ui,android"
+"Audit and minimize Android permissions","Review current permissions (AndroidManifest or Expo config). Remove non-essential permissions. If notifications are used, handle Android 13 POST_NOTIFICATIONS. Avoid restricted permissions unless justified.
+
+Acceptance:
+- [ ] Only essential permissions present
+- [ ] Notifications permission handled (if used)
+- [ ] No restricted permissions without justification
+","privacy,android"
+"Implement ads and consent compliance","Review ad integration (e.g., app/components/AdBanner.tsx) and SDK initialization. Implement user consent (GDPR/UMP) and update Data safety mapping accordingly.
+
+Acceptance:
+- [ ] Ads render in release build
+- [ ] Consent/age-gating implemented where required
+- [ ] Ad ID declared for Play listing
+","ads,compliance"
+"Add Privacy Policy (hosted)","Draft a privacy policy reflecting data collection, ads, analytics. Host it at a stable URL. Link it in-app and in Play Console.
+
+Acceptance:
+- [ ] Policy content reviewed
+- [ ] Public URL live
+- [ ] Linked in-app and in Play Console
+","compliance,docs"
+"Configure signing credentials and Play App Signing","Set up app signing. Prefer Google Play App Signing with a separate upload key. Back up credentials and store securely.
+
+Decision: Play App Signing vs Self-managed Keystore
+Pros (Play App Signing):
+- Google securely manages the app signing key; key rotation support.
+- Safer recovery; only upload key needed locally/CI.
+Cons (Play App Signing):
+- Relies on Google for key custody (acceptable for most teams).
+
+Pros (Self-managed Only):
+- Full control over signing keys.
+Cons (Self-managed Only):
+- Higher risk: losing the keystore blocks updates; more CI/ops overhead.
+
+Acceptance:
+- [ ] Play App Signing enabled (or decision documented)
+- [ ] Upload key created and backed up
+- [ ] Credentials stored securely
+","decision,infra,security"
+"Build Android release AAB","Generate the release AAB. Expo: configure eas.json and run 'eas build -p android --profile production'. Bare: 'cd android && ./gradlew bundleRelease'. Enable Hermes, R8/minify, and resource shrinking.
+
+Acceptance:
+- [ ] AAB built successfully
+- [ ] Minify/shrinking enabled
+- [ ] Artifact stored with checksum
+","build,android"
+"Test release build on devices","Install the release build on physical devices. Validate timers (start/stop/reset, background/foreground behavior, notifications), ads rendering, and that there are no minify-related crashes/ANRs.
+
+Acceptance:
+- [ ] Core flows verified
+- [ ] Background behavior acceptable or documented
+- [ ] No minify-related crashes observed
+","qa,android"
+"Prepare store listing assets and localizations","Create Play assets: app icon (512x512), feature graphic (1024x500), and screenshots (1080x1920). Write short/full descriptions and localize to match app/locales (en, es, ja, ko, zh-CN, zh-TW).
+
+Acceptance:
+- [ ] Assets uploaded and pass validation
+- [ ] Descriptions finalized for all locales
+- [ ] Category and tags chosen
+","marketing,play-store"
+"Complete Play Console forms","Fill Content rating, Data safety, Target audience, Ads declaration, and App access. Ensure Data safety accurately reflects SDKs and data flows.
+
+Acceptance:
+- [ ] All forms completed without warnings
+- [ ] Data safety matches actual behavior
+","compliance,play-store"
+"Upload to Internal testing and distribute","Create an Internal testing track, upload the AAB, add testers, and share release notes and a feedback form.
+
+Acceptance:
+- [ ] Internal testing live
+- [ ] At least N testers installed and provided feedback
+","testing,play-store"
+"Resolve Pre-launch report issues","Review automated screenshots, crashes, and security warnings from the Pre-launch report. Fix issues and re-upload as needed.
+
+Acceptance:
+- [ ] No critical crashes/security warnings
+- [ ] Visual regressions addressed
+","qa,stability"
+"Staged production rollout and monitoring","Roll out to production in stages (e.g., 10% → 50% → 100%). Monitor Android Vitals (crash/ANR), user reviews, and ads/revenue metrics. Prepare a post-release summary.
+
+Acceptance:
+- [ ] Rollout completed to 100%
+- [ ] Vitals stable and acceptable
+- [ ] Post-release summary documented
+","release,monitoring"
