@@ -20,7 +20,7 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-6259566327245216~2925645579",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ],
@@ -43,6 +43,9 @@
       },
       "ads": {
         "useTestIds": false
+      },
+      "react-native-google-mobile-ads": {
+        "android_app_id": "ca-app-pub-6259566327245216~2925645579"
       }
     }
   }

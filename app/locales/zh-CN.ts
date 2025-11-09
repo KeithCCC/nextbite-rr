@@ -4,7 +4,7 @@ export default {
     title: '计时器',
     startTime: '开始时间',
     timeLabel: '时间：',
-    durationLabel: '时长：',
+    durationLabel: '断食时长：',
     intermittentFasting: '间歇性断食',
     fasting: '断食中',
     statusActive: '断食中',
