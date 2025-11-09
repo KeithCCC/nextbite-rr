@@ -7,7 +7,7 @@ import Constants from 'expo-constants';
 const useTest = (Constants as any)?.expoConfig?.extra?.ads?.useTestIds === true;
 const adUnitId = useTest
   ? TestIds.BANNER
-  : 'ca-app-pub-YOUR-ACTUAL-AD-UNIT-ID/YYYYYYYYYY';
+  : 'ca-app-pub-6259566327245216/5620145576';
 
 interface AdBannerProps {
   size?: BannerAdSize;

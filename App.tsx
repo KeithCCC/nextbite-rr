@@ -6,8 +6,7 @@ import HistoryScreen from './app/history';
 import { useNBStore } from './store/store';
 import { t, type Lang } from './app/locales';
 import { Text } from 'react-native';
-import mobileAds, { TestIds } from 'react-native-google-mobile-ads';
-import { AdBanner } from './app/components/AdBanner';
+import mobileAds from 'react-native-google-mobile-ads';
 import * as Localization from 'expo-localization';
 
 const Tab = createBottomTabNavigator();
@@ -71,15 +70,12 @@ export default function App() {
       const locale = Localization.getLocales()[0];
       let detected: Lang = 'en';
       const code = locale?.languageCode;
-      const region = locale?.regionCode;
-      const script = (locale as any)?.scriptCode as string | undefined;
       switch (code) {
         case 'ja': detected = 'ja'; break;
         case 'es': detected = 'es'; break;
         default: detected = 'en';
       }
       setLang(detected);
-      console.log('Device locale detected:', code, region, '-> Setting app language to:', detected);
     }
 
     // Initialize Google Mobile Ads with enhanced configuration
@@ -97,10 +93,6 @@ export default function App() {
         console.error('AdMob initialization failed:', error);
       });
 
-    // Set additional global settings for better ad performance
-    if (__DEV__) {
-      console.log('Running in development mode - using test ads');
-    }
   }, [lang, setLang]);
 
   return (

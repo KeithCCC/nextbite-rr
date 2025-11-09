@@ -8,3 +8,14 @@ adb: 36.0.0 (Android SDK installed)
 EAS login
 keithc2chen@gmail.com
 Babymetal1
+
+
+AdMob
+
+id ca-app-pub-6259566327245216~2925645579
+
+
+test ad 
+
+app.json: expo.extra.ads.useTestIds is true (already set)
+AdBanner.tsx reads the flag and uses TestIds.BANNER

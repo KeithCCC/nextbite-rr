@@ -133,6 +133,10 @@ export default function TimerScreen() {
     return Math.max(0, now - current.startAt);
   }, [current?.startAt, now]);
 
+  const remainingLabelText = useMemo(() => formatHMS(Math.max(0, remaining)), [remaining]);
+
+  const elapsedLabelText = useMemo(() => formatHMS(elapsed), [elapsed]);
+
   const handleStartFasting = () => {
     const nowDate = new Date();
     let hour24: number;
@@ -311,46 +315,49 @@ export default function TimerScreen() {
   // --- UI ---
 
   return (
-
     <View style={styles.container}>
-
-      {/* New Layout: Single vertical column */}
-
-      {/* Progress Ring with remaining time in center */}
-
-      <View style={styles.ringSection}>
-        {/* Header label above hours + ring */}
-        <Text style={styles.fastingHeaderText}>{t(currentLang, 'timer.fasting')}</Text>
-        <View style={styles.ringSectionRow}>
-          <View style={styles.leftInfoCol}>
-            {current && (
-              <Text style={styles.fastingTimeText}>
-                {current.targetHours ?? preset}hr
-              </Text>
-            )}
-          </View>
-          <View style={styles.rightRingCol}>
-        <ProgressRing
-          progress={progress}
-          radius={110}
-          stroke={18}
-          centerLabel={
-            <View style={styles.ringCenterContent}>
-              <Text style={styles.remainingTimeValue}>
-                {formatHMS(remaining)}
-              </Text>
-              {current?.startAt ? (
-                <Text style={styles.elapsedTimeValue}>
-                  {t(currentLang, 'timer.elapsed')}: {formatHMS(elapsed)}
-                </Text>
-              ) : null}
-            </View>
-          }
-        />
-          </View>
+      <ScrollView
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.statusRow}>
+          <Text
+            style={[
+              styles.statusText,
+              current ? styles.statusTextActive : styles.statusTextInactive,
+            ]}
+          >
+            {current ? t(currentLang, 'timer.statusActive') : t(currentLang, 'timer.statusInactive')}
+          </Text>
+          <Text style={styles.statusHours}>
+            {current?.targetHours ?? preset}
+            {t(currentLang, 'timer.hourSuffix')}
+          </Text>
         </View>
-      </View>
-      {/* Start/End time cards */}
+
+        <View style={styles.progressCard}>
+          <ProgressRing
+            progress={1}
+            radius={130}
+            stroke={18}
+            orientation="down"
+            showEndCap={false}
+            centerLabel={
+              <View style={styles.ringCenterContent}>
+                <Text style={styles.remainingTimeValue}>
+                  {remainingLabelText}
+                </Text>
+                <Text style={styles.elapsedLabel}>
+                  {current
+                    ? `${t(currentLang, 'timer.elapsed')}: ${elapsedLabelText}`
+                    : t(currentLang, 'timer.waitingForStart')}
+                </Text>
+              </View>
+            }
+          />
+        </View>
+
+        {/* Start/End time cards */}
       <View style={styles.timeCardsRow}>
         <View style={styles.startTimeCard}>
           <Text style={styles.cardLabel}>{t(currentLang, 'timer.startTime')}</Text>
@@ -451,6 +458,7 @@ export default function TimerScreen() {
                 style={[styles.timelineBottomSection, { flex: 1 }]}
                 showsVerticalScrollIndicator={false}
                 bounces={false}
+                nestedScrollEnabled
               >
                 <StageCards
                   startAt={current.startAt}
@@ -480,6 +488,8 @@ export default function TimerScreen() {
           );
         })()
       )}
+
+      </ScrollView>
 
       {/* Floating Modal for Time Picker */}
 
@@ -723,149 +733,175 @@ export default function TimerScreen() {
 }
 
 const styles = StyleSheet.create({
-
-  container: { flex: 1, backgroundColor: '#fff', paddingTop: 16, paddingBottom: 0 },
-
-  header: { fontSize: 18, fontWeight: 'bold', marginBottom: 8, textAlign: 'center' },
-
-  progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-
-  timeLeftBox: { marginLeft: 18, alignItems: 'center' },
-
-  timeLeftLabel: { fontSize: 16, color: '#333' },
-
-  timeLeftValue: { fontSize: 20, fontWeight: 'bold', color: '#333', marginTop: 2 },
-
-  infoRow: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: 6 },
-
-  infoCard: {
-
-    backgroundColor: '#fff',
-
-    borderRadius: 8,
-
-    borderWidth: 1,
-
-    borderColor: '#bbb',
-
-    padding: 8,
-
-    marginHorizontal: 6,
-
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  contentContainer: {
+    paddingTop: 16,
+    paddingBottom: 120,
+    paddingHorizontal: 20,
     alignItems: 'center',
-
-    minWidth: 140,
-
-    elevation: 2,
-
   },
-
-  completedCard: {
-
-    backgroundColor: '#E8F5E8', // Light green background
-
-    borderColor: '#4CAF50', // Green border
-
+  statusRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'baseline',
+    alignSelf: 'stretch',
+    marginTop: 8,
+    marginBottom: 16,
+    paddingHorizontal: 4,
+  },
+  statusText: {
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  statusTextActive: {
+    color: '#FD6C3A',
+  },
+  statusTextInactive: {
+    color: '#607D8B',
+  },
+  statusHours: {
+    marginLeft: 8,
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FD6C3A',
+  },
+  progressCard: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 14,
+    backgroundColor: '#FFFFFF',
+    marginBottom: 8,
+    alignSelf: 'stretch',
+  },
+  ringCenterContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  elapsedLabel: {
+    fontSize: 18,
+    color: '#5F6368',
+    marginTop: 8,
+  },
+  remainingTimeValue: {
+    fontSize: 40,
+    fontWeight: '700',
+    color: '#1C1C1C',
+    textAlign: 'center',
+    letterSpacing: 1,
+  },
+  timeCardsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginTop: 20,
+    marginBottom: 16,
+  },
+  startTimeCard: {
+    flex: 1,
+    borderRadius: 16,
     borderWidth: 2,
-
-    elevation: 4,
-
-    shadowColor: '#4CAF50',
-
-    shadowOpacity: 0.3,
-
+    borderColor: '#64B5F6',
+    backgroundColor: '#F5FAFF',
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    marginRight: 8,
+    elevation: 3,
+    shadowColor: '#64B5F6',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
   },
-
+  endTimeCard: {
+    flex: 1,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: '#81C784',
+    backgroundColor: '#F3FFF5',
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    marginLeft: 8,
+    elevation: 3,
+    shadowColor: '#81C784',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+  },
+  endTimeCardCompleted: {
+    backgroundColor: '#E8F5E8',
+    borderColor: '#4CAF50',
+  },
+  cardLabel: {
+    fontSize: 13,
+    color: '#607D8B',
+    marginBottom: 8,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  cardTime: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1C1C1C',
+    textAlign: 'center',
+  },
+  completedText: {
+    color: '#2E7D32',
+    fontWeight: '700',
+  },
+  completedBadgeText: {
+    marginTop: 6,
+    fontSize: 12,
+    color: '#4CAF50',
+    fontWeight: '700',
+  },
   startTimeButton: {
     backgroundColor: '#2196F3',
-    borderRadius: 25,
-    borderWidth: 2,
-    borderColor: '#2196F3',
-    paddingVertical: 8,
+    borderRadius: 28,
+    paddingVertical: 12,
     paddingHorizontal: 24,
     alignSelf: 'center',
-    width: '48%',
     alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 6,
-    elevation: 3,
+    width: '80%',
+    maxWidth: 320,
+    marginTop: 12,
+    marginBottom: 10,
+    elevation: 4,
     shadowColor: '#2196F3',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.24,
+    shadowRadius: 6,
   },
-
-
-  tapHint: {
-
-    fontSize: 10,
-
-    color: '#2196F3',
-
-    fontStyle: 'italic',
-
-    marginTop: 2,
-
+  startTimeButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 16,
   },
-
-  infoLabel: { fontSize: 12, color: '#888', marginBottom: 1 },
-
-  infoValue: { fontSize: 13, color: '#222', marginBottom: 4 },
-
-  infoValueLarge: {
-
-    fontSize: 18,
-
-    color: '#222',
-
-    marginBottom: 4,
-
-    fontWeight: 'bold'
-
-  },
-
-  editBtn: {
-
-    backgroundColor: '#FF6B6B',
-
-    borderRadius: 6,
-
-    paddingHorizontal: 18,
-
-    paddingVertical: 6,
-
-    marginTop: 2,
-
-    alignSelf: 'center',
-
-  },
-
-  editBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 15 },
-
-  startTimeButtonText: { color: '#fff', fontWeight: 'bold', fontSize: 16, textAlign: 'center' },
-
-  timeline: { marginVertical: 8 },
-
   endFastingBtn: {
     backgroundColor: '#E53935',
-    borderRadius: 25,
-    borderWidth: 2,
-    borderColor: '#E53935',
-    paddingVertical: 8,
+    borderRadius: 28,
+    paddingVertical: 12,
     paddingHorizontal: 24,
     alignSelf: 'center',
-    width: '48%',
-    marginTop: 6,
-    marginBottom: 8,
-    elevation: 3,
+    alignItems: 'center',
+    width: '80%',
+    maxWidth: 320,
+    marginTop: 8,
+    marginBottom: 18,
+    elevation: 4,
     shadowColor: '#E53935',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.28,
+    shadowRadius: 6,
   },
-
-
-  endFastingBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 16, textAlign: 'center' },
+  endFastingBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 16,
+  },
 
 
   // Modal styles
@@ -1178,147 +1214,6 @@ const styles = StyleSheet.create({
 
   },
 
-  completedBadge: {
-
-    color: '#4CAF50',
-
-    fontSize: 10,
-
-    fontWeight: 'bold',
-
-  },
-
-  completedText: {
-
-    color: '#2E7D32', // Dark green text
-
-    fontWeight: 'bold',
-
-  },
-
-  completedIndicator: {
-
-    color: '#4CAF50',
-
-    fontSize: 11,
-
-    fontWeight: 'bold',
-
-    marginTop: 2,
-
-  },
-
-  // New enhanced progress ring styles
-
-  progressContainer: {
-
-    alignItems: 'center',
-
-    marginVertical: 20,
-
-  },
-
-  fastingHoursContainer: {
-
-    alignItems: 'center',
-
-    marginBottom: 16,
-
-  },
-
-  fastingHoursLabel: {
-
-    fontSize: 32,
-
-    fontWeight: 'bold',
-
-    color: '#4CAF50',
-
-    textAlign: 'center',
-
-  },
-
-  fastingText: {
-
-    fontSize: 16,
-
-    color: '#666',
-
-    textAlign: 'center',
-
-    marginTop: 4,
-
-  },
-
-  ringCenterContent: {
-
-    alignItems: 'center',
-
-    justifyContent: 'center',
-
-  },
-
-  remainingTimeLabel: {
-
-    fontSize: 14,
-
-    color: '#666',
-
-    textAlign: 'center',
-
-    marginBottom: 4,
-
-  },
-
-  remainingTimeValue: {
-
-    fontSize: 40,
-
-    fontWeight: 'bold',
-
-    color: '#333',
-
-    textAlign: 'center',
-
-  },
-
-  // New layout styles for single vertical column
-
-  ringSection: {
-    alignItems: 'stretch',
-    marginVertical: 8,
-  },
-  elapsedTimeValue: {
-    marginTop: 2,
-    fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
-  },
-  ringSectionRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    width: '100%',
-    paddingHorizontal: 8,
-  },
-  fastingHeaderText: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#FD6C3A',
-    marginLeft: 8,
-    marginBottom: 2,
-  },
-  leftInfoCol: {
-    flex: 3,
-    paddingLeft: 8,
-    paddingTop: 6,
-    justifyContent: 'flex-start',
-  },
-  rightRingCol: {
-    flex: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
   timelineBottomSection: {
 
     marginTop: 2,
@@ -1344,150 +1239,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     paddingHorizontal: 4,
-  },
-
-  timeCardsRow: {
-
-    flexDirection: 'row',
-
-    justifyContent: 'space-between',
-
-    marginHorizontal: 16,
-
-    marginVertical: 8,
-
-  },
-
-  startTimeCard: {
-
-    backgroundColor: '#E3F2FD',
-
-    borderRadius: 12,
-
-    borderWidth: 2,
-
-    borderColor: '#2196F3',
-
-    padding: 12,
-
-    flex: 1,
-
-    marginRight: 8,
-
-    alignItems: 'center',
-
-    elevation: 2,
-
-  },
-
-  endTimeCard: {
-
-    backgroundColor: '#fff',
-
-    borderRadius: 12,
-
-    borderWidth: 1,
-
-    borderColor: '#ddd',
-
-    padding: 12,
-
-    flex: 1,
-
-    marginLeft: 8,
-
-    alignItems: 'center',
-
-    elevation: 1,
-
-  },
-
-  endTimeCardCompleted: {
-
-    backgroundColor: '#E8F5E8',
-
-    borderColor: '#4CAF50',
-
-    borderWidth: 2,
-
-    elevation: 3,
-
-  },
-
-  cardLabel: {
-
-    fontSize: 12,
-
-    color: '#666',
-
-    marginBottom: 4,
-
-    textAlign: 'center',
-
-  },
-
-  cardTime: {
-
-    fontSize: 18,
-
-    fontWeight: 'bold',
-
-    color: '#333',
-
-    textAlign: 'center',
-
-  },
-
-  tapToEditText: {
-
-    fontSize: 10,
-
-    color: '#2196F3',
-
-    fontStyle: 'italic',
-
-    marginTop: 4,
-
-  },
-
-  completedBadgeText: {
-
-    fontSize: 10,
-
-    color: '#4CAF50',
-
-    fontWeight: 'bold',
-
-    marginTop: 4,
-
-  },
-
-  fastingTimeOverlay: {
-
-    position: 'absolute',
-
-    top: -15,
-
-    left: 10,
-
-    zIndex: 10,
-
-  },
-
-  fastingTimeText: {
-
-    fontSize: 32,
-
-    fontWeight: 'bold',
-
-    color: '#FD6C3A',
-
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-
-    textShadowOffset: { width: 1, height: 1 },
-
-    textShadowRadius: 3,
-
+    alignSelf: 'stretch',
+    marginTop: 12,
   },
 
   navIconButton: {
@@ -1520,14 +1273,5 @@ const styles = StyleSheet.create({
   navIconTextDisabled: {
     color: '#aaa',
   },
-  fastingSubLabel: {
-    fontSize: 32,
-    color: '#FD6C3A',
-    marginTop: 0,
-    fontWeight: 'bold',
-    alignSelf: 'flex-start',
-    marginLeft: 0,
-  },
-
 });
 
