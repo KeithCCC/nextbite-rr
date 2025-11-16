@@ -2,7 +2,8 @@
   "expo": {
     "name": "Nextbite",
     "slug": "nextbite-rr",
-    "version": "0.1.0",
+    "version": "0.2.0",
+    "androidVersionCode": 2,
     "orientation": "portrait",
     "updates": {
       "fallbackToCacheTimeout": 0
@@ -12,10 +13,12 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": "./assets/icon.png"
     },
     "android": {
       "package": "com.nextbite.rr",
+      "icon": "./assets/icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
@@ -34,7 +37,6 @@
         {
           "android": {
             "gradlePluginVersion": "8.7.2",
-            "kotlinVersion": "1.9.24",
             "compileSdkVersion": 35,
             "targetSdkVersion": 35,
             "buildToolsVersion": "35.0.0"
