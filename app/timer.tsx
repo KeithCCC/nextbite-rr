@@ -779,11 +779,16 @@ const styles = StyleSheet.create({
   ringCenterContent: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 12,
+    width: '100%',
   },
   elapsedLabel: {
     fontSize: 18,
     color: '#5F6368',
     marginTop: 8,
+    textAlign: 'center',
+    alignSelf: 'stretch',
+    paddingHorizontal: 8,
   },
   remainingTimeValue: {
     fontSize: 40,

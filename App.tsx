@@ -19,13 +19,14 @@ function TabNavigator() {
     <Tab.Navigator
       screenOptions={{
         headerTitleStyle: {
-          fontSize: 18,
+          fontSize: 20,
           fontWeight: 'bold',
           color: '#E05A47',
         },
         headerTitleAlign: 'center',
         headerStyle: {
-          height: 70,
+          height: 50,
+          backgroundColor: '#FFE4B5',
         },
         tabBarStyle: {
           height: 50,

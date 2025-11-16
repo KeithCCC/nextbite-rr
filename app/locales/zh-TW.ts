@@ -12,7 +12,7 @@ export default {
     hourSuffix: '小時',
     readyToStart: '準備開始',
     waitingForStart: '請設定開始時間',
-    timeLeftHint: '開始斷食後會顯示剩餘時間',
+    timeLeftHint: '顯示剩餘時間',
     timeLeft: '剩餘時間',
     tapToEdit: '點擊編輯',
     start: '開始',

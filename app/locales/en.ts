@@ -24,7 +24,7 @@ export default {
     "endFasting": "End Fasting",
     "endFast": "End Fast",
     "selectStartTime": "Select start time",
-    "updateStartTime": "Update start time",
+    "updateStartTime": "Update setting",
     "date": "Date:",
     "hour": "Hour:",
     "minute": "Minute:",
